@@ -1,1 +1,37 @@
 
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#101b35"/>
+      <stop offset="100%" stop-color="#183e63"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#36d1dc"/>
+      <stop offset="100%" stop-color="#5b86e5"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="400" rx="24" fill="url(#bg)"/>
+  <circle cx="1040" cy="70" r="190" fill="#36d1dc" opacity=".08"/>
+  <circle cx="1110" cy="330" r="150" fill="#5b86e5" opacity=".10"/>
+
+  <text x="75" y="105" fill="#36d1dc" font-family="Arial" font-size="20" font-weight="bold" letter-spacing="4">MACHINE LEARNING PROJECT</text>
+
+  <text x="75" y="190" fill="#ffffff" font-family="Arial" font-size="57" font-weight="bold">StockSense AI</text>
+
+  <text x="78" y="240" fill="#d8e8f5" font-family="Arial" font-size="25">Retail Stockout Risk Prediction</text>
+  <text x="78" y="280" fill="#b5c9df" font-family="Arial" font-size="19">Predict • Analyze • Make Smarter Decisions</text>
+
+  <rect x="78" y="315" width="310" height="4" rx="2" fill="url(#accent)"/>
+
+  <g transform="translate(790 85)">
+    <rect x="0" y="0" width="300" height="220" rx="18" fill="#ffffff" opacity=".08" stroke="#7bbde8" stroke-width="2"/>
+    <path d="M35 170 L35 125 L85 125 L85 170 M105 170 L105 90 L155 90 L155 170 M175 170 L175 48 L225 48 L225 170" fill="none" stroke="#36d1dc" stroke-width="13" stroke-linecap="round"/>
+    <path d="M30 65 L85 45 L135 62 L190 25 L245 40" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="190" cy="25" r="7" fill="#36d1dc"/>
+    <path d="M225 170 L255 170" stroke="#ffffff" stroke-width="3" opacity=".6"/>
+  </g>
+
+  <text x="795" y="350" fill="#d8e8f5" font-family="Arial" font-size="17">PYTHON  •  FLASK  •  RANDOM FOREST</text>
+</svg>
+
