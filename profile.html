@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block header_title %}Profile Settings{% endblock %}
+
+{% block content %}
+<div class="max-w-xl mx-auto">
+  <div class="glass p-space-xl rounded-2xl space-y-space-xl">
+
+    <div class="flex items-center gap-space-md">
+      <div class="w-16 h-16 rounded-full grad-ring flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined on-accent text-[32px]">person</span>
+      </div>
+      <div>
+        <h2 class="font-display font-semibold text-[1.3rem] text-ink">Profile Settings</h2>
+        <p class="text-[0.8rem] text-ink-faint mt-0.5">Name, role and shop are shown in the sidebar across StockSense AI.</p>
+      </div>
+    </div>
+
+    <div class="space-y-space-sm">
+      <div class="flex items-center justify-between">
+        <span class="text-[0.8rem] text-ink-dim">Profiles on this browser (<span id="profile-count">1</span>)</span>
+        <button type="button" id="add-profile-btn" class="px-space-md py-1.5 rounded-lg grad-btn font-semibold text-[0.82rem] flex items-center gap-space-xs">
+          <span class="material-symbols-outlined text-[18px]">person_add</span>New profile
+        </button>
+      </div>
+      <div id="profile-list" class="space-y-space-xs"></div>
+      <p class="text-[0.72rem] text-ink-faint">Click a profile to switch to it. Creating a new profile never removes the others; they stay in this list.</p>
+    </div>
+
+    <div class="text-[0.85rem] text-ink pt-space-xs">Editing: <span class="font-semibold" id="editing-label"></span></div>
+
+    <form id="profile-form" class="space-y-space-lg">
+      <div class="space-y-space-xxs">
+        <label class="block text-[0.8rem] text-ink-dim" for="profile-name-input">Name</label>
+        <input id="profile-name-input" type="text" maxlength="40"
+               class="w-full h-11 px-space-sm bg-violet/5 border border-line text-ink rounded-lg focus:outline-none focus:border-violet transition-colors"
+               placeholder="Retail Lead">
+      </div>
+      <div class="space-y-space-xxs">
+        <label class="block text-[0.8rem] text-ink-dim" for="profile-role-input">Role</label>
+        <input id="profile-role-input" type="text" maxlength="40"
+               class="w-full h-11 px-space-sm bg-violet/5 border border-line text-ink rounded-lg focus:outline-none focus:border-violet transition-colors"
+               placeholder="Ops Manager">
+      </div>
+
+      <div class="space-y-space-xxs">
+        <label class="block text-[0.8rem] text-ink-dim" for="profile-shop-input">Shop / Store name</label>
+        <input id="profile-shop-input" type="text" maxlength="60"
+               class="w-full h-11 px-space-sm bg-violet/5 border border-line text-ink rounded-lg focus:outline-none focus:border-violet transition-colors"
+               placeholder="e.g. Sharma General Store">
+      </div>
+      <div class="space-y-space-xxs">
+        <label class="block text-[0.8rem] text-ink-dim" for="profile-outlet-input">Outlet you manage</label>
+        <select id="profile-outlet-input"
+                class="w-full h-11 px-space-sm bg-violet/5 border border-line text-ink rounded-lg focus:outline-none focus:border-violet transition-colors">
+          <option value="">Not set</option>
+          {% for o in reorder_data.outlets %}<option value="{{ o.id }}" class="bg-white">{{ o.id }} — {{ o.type }}</option>{% endfor %}
+        </select>
+        <p class="text-[0.72rem] text-ink-faint pt-0.5">Item Risk Scoring and Reorder will start with this outlet selected.</p>
+      </div>
+
+      <div class="flex items-center gap-space-sm pt-space-sm">
+        <button type="submit" class="px-space-lg py-2.5 rounded-lg grad-btn font-semibold text-[0.9rem] shadow-lg shadow-violet-900/30 flex items-center gap-space-xs">
+          <span class="material-symbols-outlined text-[18px]">check</span><span>Save</span>
+        </button>
+        <button type="button" id="reset-btn" class="px-space-lg py-2.5 rounded-lg bg-violet/5 border border-line text-ink-dim hover:bg-violet/10 text-[0.9rem] transition-colors">
+          Reset to default
+        </button>
+        <span id="saved-indicator" class="hidden text-[0.82rem] text-success flex items-center gap-space-xxs">
+          <span class="material-symbols-outlined text-[16px]">check_circle</span>Saved
+        </span>
+      </div>
+    </form>
+
+    <p class="text-[0.78rem] text-ink-faint pt-space-sm border-t border-line">
+      Profiles are stored in this browser only (no login system exists in this app), so they
+      won't follow you to a different browser or computer.
+    </p>
+  </div>
+</div>
+
+<script>
+(() => {
+  const DEFAULT_NAME = 'Retail Lead';
+  const DEFAULT_ROLE = 'Ops Manager';
+
+  const nameInput = document.getElementById('profile-name-input');
+  const roleInput = document.getElementById('profile-role-input');
+  const shopInput = document.getElementById('profile-shop-input');
+  const outletInput = document.getElementById('profile-outlet-input');
+  const savedIndicator = document.getElementById('saved-indicator');
+  const list = document.getElementById('profile-list');
+  const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  function drawList() {
+    const all = SSProfiles.all();
+    const act = SSProfiles.active().id;
+    document.getElementById('profile-count').textContent = all.length;
+    list.innerHTML = all.map(p => {
+      const on = p.id === act;
+      const sub = [p.shop, p.outlet].filter(Boolean).join(' · ') || 'No shop set';
+      return `
+        <div data-id="${p.id}" class="flex items-center gap-space-sm p-space-sm rounded-xl border ${on ? 'border-violet bg-violet/10' : 'border-line bg-violet/5 hover:bg-violet/10 cursor-pointer'} transition-colors">
+          <div class="w-10 h-10 rounded-full grad-ring flex items-center justify-center on-accent font-semibold shrink-0">${esc((p.name || '?').charAt(0).toUpperCase())}</div>
+          <div class="flex-1 min-w-0">
+            <div class="text-[0.9rem] font-semibold text-ink truncate">${esc(p.name)} <span class="text-[0.72rem] font-normal text-ink-faint">${esc(p.role)}</span></div>
+            <div class="text-[0.78rem] text-ink-dim truncate">${esc(sub)}</div>
+          </div>
+          ${on
+            ? '<span class="text-[0.72rem] font-semibold px-space-sm py-0.5 rounded-full grad-btn">Active</span>'
+            : `<button type="button" data-switch="${p.id}" class="text-[0.75rem] font-semibold px-space-sm py-1 rounded-lg border border-line text-ink-dim hover:bg-violet/10">Switch</button>`}
+          <button type="button" data-delete="${p.id}" title="Delete profile" class="w-8 h-8 rounded-lg hover:bg-violet/10 flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]">delete</span>
+          </button>
+        </div>`;
+    }).join('');
+  }
+
+  function fillForm() {
+    const p = SSProfiles.active();
+    nameInput.value = p.name || DEFAULT_NAME;
+    roleInput.value = p.role || DEFAULT_ROLE;
+    shopInput.value = p.shop || '';
+    outletInput.value = p.outlet || '';
+    document.getElementById('editing-label').textContent = p.name || DEFAULT_NAME;
+  }
+
+  drawList();
+  fillForm();
+
+  // switching reloads so every page part (sidebar, orders, alerts) uses that profile
+  list.addEventListener('click', (e) => {
+    const del = e.target.closest('[data-delete]');
+    if (del) {
+      e.stopPropagation();
+      const p = SSProfiles.all().find(x => x.id === del.dataset.delete);
+      if (SSProfiles.all().length < 2) { alert('You need at least one profile.'); return; }
+      if (!confirm(`Delete profile "${p.name}"?`)) return;
+      SSProfiles.remove(p.id);
+      location.reload();
+      return;
+    }
+    const card = e.target.closest('[data-id]');
+    if (card && card.dataset.id !== SSProfiles.active().id) {
+      SSProfiles.setActive(card.dataset.id);
+      location.reload();
+    }
+  });
+
+  document.getElementById('add-profile-btn').addEventListener('click', () => { SSProfiles.add(); location.reload(); });
+
+  document.getElementById('profile-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const p = SSProfiles.active();
+    const fields = {
+      name: nameInput.value.trim() || DEFAULT_NAME,
+      role: roleInput.value.trim() || DEFAULT_ROLE,
+      shop: shopInput.value.trim(),
+      outlet: outletInput.value,
+    };
+    SSProfiles.update(p.id, fields);
+    nameInput.value = fields.name;
+    roleInput.value = fields.role;
+    document.getElementById('editing-label').textContent = fields.name;
+    drawList();
+    savedIndicator.classList.remove('hidden');
+    setTimeout(() => savedIndicator.classList.add('hidden'), 2000);
+  });
+
+  document.getElementById('reset-btn').addEventListener('click', () => {
+    nameInput.value = DEFAULT_NAME;
+    roleInput.value = DEFAULT_ROLE;
+    shopInput.value = '';
+    outletInput.value = '';
+  });
+})();
+</script>
+{% endblock %}

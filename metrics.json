@@ -1,0 +1,11 @@
+{
+  "n_rows_total": 10000,
+  "n_train": 8000,
+  "n_test": 2000,
+  "accuracy": 0.896,
+  "roc_auc": 0.9636,
+  "high_risk_precision": 0.7386,
+  "high_risk_recall": 0.904,
+  "high_risk_count_test": 500,
+  "low_risk_count_test": 1500
+}

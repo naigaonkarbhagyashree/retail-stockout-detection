@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block header_title %}Reorder Stock{% endblock %}
+
+{% block content %}
+<div class="space-y-space-lg">
+
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-space-md">
+    <div class="glass p-space-md rounded-xl">
+      <span class="text-[0.7rem] text-ink-faint uppercase tracking-wider block">Total orders</span>
+      <span class="font-display text-[1.6rem] font-bold grad-text" id="stat-total">0</span>
+    </div>
+    <div class="glass p-space-md rounded-xl">
+      <span class="text-[0.7rem] text-ink-faint uppercase tracking-wider block">Awaiting delivery</span>
+      <span class="font-display text-[1.6rem] font-bold grad-text" id="stat-open">0</span>
+    </div>
+    <div class="glass p-space-md rounded-xl">
+      <span class="text-[0.7rem] text-ink-faint uppercase tracking-wider block">Units ordered</span>
+      <span class="font-display text-[1.6rem] font-bold grad-text" id="stat-units">0</span>
+    </div>
+  </div>
+
+  <div class="glass p-space-xl rounded-2xl space-y-space-md">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+      <div>
+        <h2 class="font-display font-semibold text-[1.2rem] text-ink">Your orders</h2>
+        <p class="text-[0.78rem] text-ink-faint mt-0.5">Every reorder you place shows up here with its Order ID.</p>
+      </div>
+      <div class="flex items-center gap-space-sm">
+        <div class="flex gap-space-xs" id="order-filter">
+          <button type="button" data-f="all" class="of-btn text-[0.78rem] px-space-sm py-1 rounded-full border border-line">All</button>
+          <button type="button" data-f="ordered" class="of-btn text-[0.78rem] px-space-sm py-1 rounded-full border border-line">Ordered</button>
+          <button type="button" data-f="received" class="of-btn text-[0.78rem] px-space-sm py-1 rounded-full border border-line">Received</button>
+        </div>
+        <button type="button" id="new-order-btn" class="grad-btn px-space-md py-1.5 rounded-lg text-[0.82rem] font-semibold flex items-center gap-space-xs">
+          <span class="material-symbols-outlined text-[18px]">add</span>New reorder
+        </button>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-[0.85rem]">
+        <thead>
+          <tr class="text-[0.7rem] text-ink-faint uppercase tracking-wider border-b border-line">
+            <th class="py-2 pr-space-md font-medium">Order ID</th>
+            <th class="py-2 pr-space-md font-medium">Item</th>
+            <th class="py-2 pr-space-md font-medium text-right">Qty</th>
+            <th class="py-2 pr-space-md font-medium">Placed</th>
+            <th class="py-2 pr-space-md font-medium">Status</th>
+            <th class="py-2 font-medium"></th>
+          </tr>
+        </thead>
+        <tbody id="orders-body"></tbody>
+      </table>
+    </div>
+    <div id="orders-empty" class="hidden text-center py-space-xl text-ink-faint text-[0.9rem]">
+      No orders yet. Click <span class="font-semibold">New reorder</span>, or use the Reorder button on a stock-out alert.
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  let filter = 'all';
+  const ACTIVE = 'of-btn text-[0.78rem] px-space-sm py-1 rounded-full border border-transparent grad-btn';
+  const IDLE = 'of-btn text-[0.78rem] px-space-sm py-1 rounded-full border border-line text-ink-dim bg-violet/5 hover:bg-violet/10';
+
+  function draw() {
+    const all = ShelfWatchAlerts.getReorders();
+    const open = all.filter(o => o.status !== 'received');
+    document.getElementById('stat-total').textContent = all.length;
+    document.getElementById('stat-open').textContent = open.length;
+    document.getElementById('stat-units').textContent = all.reduce((s, o) => s + o.qty, 0).toLocaleString('en-IN');
+
+    document.querySelectorAll('.of-btn').forEach(b => { b.className = b.dataset.f === filter ? ACTIVE : IDLE; });
+
+    const rows = all.filter(o => filter === 'all' || (filter === 'received') === (o.status === 'received'));
+    document.getElementById('orders-body').innerHTML = rows.map(o => {
+      const done = o.status === 'received';
+      return `
+        <tr class="border-b border-line/50 hover:bg-violet/5 transition-colors">
+          <td class="py-3 pr-space-md font-semibold text-ink whitespace-nowrap">${o.orderId || '-'}</td>
+          <td class="py-3 pr-space-md text-ink">${o.label}</td>
+          <td class="py-3 pr-space-md text-ink text-right font-semibold">${o.qty}</td>
+          <td class="py-3 pr-space-md text-ink-dim whitespace-nowrap">${o.date ? o.date + ', ' : ''}${o.time}</td>
+          <td class="py-3 pr-space-md whitespace-nowrap">
+            <span class="px-space-sm py-0.5 rounded-full text-[0.75rem] font-semibold" style="${done ? 'background:rgba(5,150,105,0.12);color:#059669' : 'background:rgba(121,13,22,0.10);color:#790D16'}">${done ? 'Received' : 'Ordered'}</span>
+          </td>
+          <td class="py-3 text-right">
+            ${done ? '' : `<button type="button" data-received="${o.id}" class="text-[0.75rem] font-semibold px-space-sm py-1 rounded-lg border border-line text-ink-dim hover:bg-violet/10">Mark received</button>`}
+          </td>
+        </tr>`;
+    }).join('');
+    document.getElementById('orders-empty').classList.toggle('hidden', rows.length > 0);
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.of-btn').forEach(b => b.addEventListener('click', () => { filter = b.dataset.f; draw(); }));
+    document.getElementById('orders-body').addEventListener('click', e => {
+      const rc = e.target.closest('[data-received]');
+      if (rc) ShelfWatchAlerts.markReceived(rc.dataset.received);
+    });
+    document.getElementById('new-order-btn').addEventListener('click', () => ShelfWatchAlerts.openManual());
+    document.addEventListener('reorders-changed', draw);
+    draw();
+  });
+})();
+</script>
+{% endblock %}

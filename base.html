@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>StockSense AI</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  @layer base { html, body { margin: 0; padding: 0; } body { overscroll-behavior: none; } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: rgba(121, 13, 22, 0.4); border-radius: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+
+  /* --- theme variables: light is default, dark overrides via [data-theme="dark"] --- */
+  :root {
+    --bg-solid: #fffaf3;
+    --bg-glow-1: rgba(255, 236, 192, 0.55);
+    --bg-glow-2: rgba(121, 13, 22, 0.07);
+    --brand-rgb: 121 13 22; /* #790D16 */
+    --ink: #4a3226;
+    --ink-dim: #8a6f5e;
+    --ink-faint: #b8a291;
+    --glass-bg: rgba(255, 255, 255, 0.85);
+    --glass-border: rgba(121, 13, 22, 0.18);
+    --glass-shadow: rgba(121, 13, 22, 0.08);
+    --glass-strong-bg: rgba(255, 255, 255, 0.96);
+    --danger-bg: #fdf2f8;
+    --success-bg: #ecfdf5;
+  }
+  :root[data-theme="dark"] {
+    --bg-solid: #1c140f;
+    --bg-glow-1: rgba(255, 236, 192, 0.10);
+    --bg-glow-2: rgba(226, 98, 108, 0.14);
+    --brand-rgb: 226 98 108; /* lighter shade of #790D16 so icons/text stay readable on dark */
+    --ink: #f3e9dd;
+    --ink-dim: #cbb6a3;
+    --ink-faint: #8f7a68;
+    --glass-bg: rgba(38, 28, 22, 0.78);
+    --glass-border: rgba(226, 98, 108, 0.22);
+    --glass-shadow: rgba(0, 0, 0, 0.25);
+    --glass-strong-bg: rgba(28, 20, 16, 0.92);
+    --danger-bg: #3a1620;
+    --success-bg: #0f2c22;
+  }
+
+  body {
+    background:
+      radial-gradient(1100px 600px at 92% -8%, var(--bg-glow-1), transparent 60%),
+      radial-gradient(900px 520px at -8% 18%, var(--bg-glow-2), transparent 58%),
+      var(--bg-solid);
+    background-attachment: fixed;
+    transition: background-color 0.25s ease;
+  }
+  .glass {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 2px 16px var(--glass-shadow);
+  }
+  .glass-strong {
+    background: var(--glass-strong-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(20px);
+    box-shadow: 0 2px 20px var(--glass-shadow);
+  }
+  .grad-text { color: rgb(var(--brand-rgb)); }
+  /* .grad-btn is a fixed maroon (#790D16) in both themes, so its text is a
+     fixed white too, not the theme's --ink variable. */
+  .grad-btn {
+    background: #790D16;
+    color: #ffffff !important;
+  }
+  .grad-btn:hover { filter: brightness(1.25); }
+  .grad-btn:disabled { filter: none; }
+  .nav-active { background: #790D16; color: #ffffff !important; }
+  .on-accent { color: #ffffff !important; }
+  /* every icon uses the brand color; icons on a maroon button/logo are white */
+  .material-symbols-outlined:not([style*="color"]):not(.text-danger) { color: rgb(var(--brand-rgb)); }
+  .grad-btn .material-symbols-outlined, .nav-active .material-symbols-outlined,
+  .grad-ring .material-symbols-outlined, .material-symbols-outlined.on-accent { color: #ffffff !important; }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .grad-ring { background: #790D16; }
+  /* soft tinted surface used in place of the old white/5 overlays */
+  .soft { background: rgb(var(--brand-rgb) / 0.06); }
+  .soft:hover { background: rgb(var(--brand-rgb) / 0.1); }
+  @media print {
+    aside, header, .no-print, #global-alert-bar, #reorder-modal, #toast-host { display: none !important; }
+    .pl-72 { padding-left: 0 !important; }
+    main { padding-top: 0 !important; }
+    body { background: #ffffff !important; }
+    .glass, .glass-strong { box-shadow: none !important; backdrop-filter: none !important; background: #ffffff !important; border: 1px solid #e6d3d5 !important; }
+    .print-break { page-break-before: always; }
+    .glass { break-inside: avoid; }
+  }
+</style>
+<script>
+  // Set the theme before first paint to avoid a flash of the wrong theme.
+  (function () {
+    const saved = localStorage.getItem('stocksense_theme');
+    const theme = saved || 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+  })();
+</script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script id="tailwind-config">tailwind.config = { theme: { extend: {
+  colors: {
+    ink: "var(--ink)",
+    "ink-dim": "var(--ink-dim)",
+    "ink-faint": "var(--ink-faint)",
+    panel: "#ffffffee",
+    line: "rgb(var(--brand-rgb) / 0.2)",
+    violet: "rgb(var(--brand-rgb) / <alpha-value>)",
+    cyan: "#FFECC0",
+    danger: "#e11d6f",
+    "danger-bg": "var(--danger-bg)",
+    success: "#059669",
+    "success-bg": "var(--success-bg)",
+    /* legacy warm-theme tokens kept for /analytics, which isn't being
+       restyled yet — safe to remove once that page is redesigned too */
+    "secondary-fixed-dim": "#f2b9b1", "on-primary-fixed": "#2e150d", "surface-container-highest": "#eae2c7",
+    "on-tertiary-fixed-variant": "#61401f", "outline": "#827470", "background": "#fff9eb", "on-surface": "#1f1c0a",
+    "on-primary-container": "#5e3d34", "on-tertiary-container": "#5f3e1d", "surface-bright": "#fff9eb",
+    "on-tertiary": "#ffffff", "on-secondary-container": "#7a4e49", "outline-variant": "#d4c3be",
+    "tertiary-fixed-dim": "#eebd93", "on-error-container": "#93000a", "tertiary": "#7b5734",
+    "error-container": "#ffdad6", "primary-fixed": "#ffdbd1", "tertiary-fixed": "#ffdcbf",
+    "surface-dim": "#e2dabe", "surface-container-low": "#fcf4d7", "inverse-on-surface": "#f9f1d4",
+    "surface-container-high": "#f0e8cc", "on-error": "#ffffff", "secondary": "#7f534d",
+    "surface-tint": "#7a564c", "on-surface-variant": "#504441", "primary": "#7a564c", "surface": "#fff9eb",
+    "on-background": "#1f1c0a", "inverse-surface": "#34311e", "primary-fixed-dim": "#ebbcb0",
+    "surface-variant": "#eae2c7", "on-tertiary-fixed": "#2d1600", "on-secondary-fixed": "#31120e",
+    "error": "#ba1a1a", "inverse-primary": "#ebbcb0", "tertiary-container": "#d9aa81",
+    "on-primary-fixed-variant": "#603f36", "secondary-container": "#fec4bc", "primary-container": "#d6a99d",
+    "on-secondary": "#ffffff", "surface-container-lowest": "#ffffff", "surface-container": "#f6eed2",
+    "on-secondary-fixed-variant": "#643c37", "on-primary": "#ffffff", "secondary-fixed": "#ffdad5",
+  },
+  fontFamily: {
+    display: ["Space Grotesk", "sans-serif"],
+    body: ["Inter", "sans-serif"],
+    "headline-sm": ["Plus Jakarta Sans", "sans-serif"], "label-lg": ["Plus Jakarta Sans", "sans-serif"],
+    "body-sm": ["Plus Jakarta Sans", "sans-serif"], "label-sm": ["Plus Jakarta Sans", "sans-serif"],
+    "label-md": ["Plus Jakarta Sans", "sans-serif"], "headline-lg": ["Plus Jakarta Sans", "sans-serif"],
+    "body-lg": ["Plus Jakarta Sans", "sans-serif"], "headline-md": ["Plus Jakarta Sans", "sans-serif"],
+    "body-md": ["Plus Jakarta Sans", "sans-serif"], "title-md": ["Plus Jakarta Sans", "sans-serif"],
+  },
+  fontSize: {
+    "headline-sm": ["1.25rem", { lineHeight: "1.75rem", letterSpacing: "-0.01em", fontWeight: "600" }],
+    "label-lg": ["0.875rem", { lineHeight: "1.25rem", letterSpacing: "0.02em", fontWeight: "600" }],
+    "body-sm": ["0.875rem", { lineHeight: "1.4rem", letterSpacing: "0.01em", fontWeight: "400" }],
+    "label-sm": ["0.6875rem", { lineHeight: "0.875rem", letterSpacing: "0.06em", fontWeight: "600" }],
+    "label-md": ["0.75rem", { lineHeight: "1rem", letterSpacing: "0.04em", fontWeight: "600" }],
+    "headline-lg": ["2.25rem", { lineHeight: "2.75rem", letterSpacing: "-0.02em", fontWeight: "600" }],
+    "body-lg": ["1.125rem", { lineHeight: "1.75rem", letterSpacing: "0em", fontWeight: "400" }],
+    "headline-md": ["1.75rem", { lineHeight: "2.25rem", letterSpacing: "-0.015em", fontWeight: "500" }],
+    "body-md": ["1rem", { lineHeight: "1.6rem", letterSpacing: "0.005em", fontWeight: "400" }],
+    "title-md": ["1.125rem", { lineHeight: "1.6rem", letterSpacing: "-0.005em", fontWeight: "500" }],
+  },
+  spacing: {
+    "space-xxs": "0.25rem", "space-xs": "0.5rem", "space-sm": "0.75rem",
+    "space-md": "1rem", "space-lg": "1.5rem", "space-xl": "2rem", "space-2xl": "3rem",
+  },
+} } };</script>
+</head>
+<body class="font-body text-ink antialiased min-h-screen">
+
+<aside class="fixed left-0 top-0 h-full w-72 glass-strong z-50 flex flex-col justify-between">
+  <div class="flex flex-col flex-1 min-h-0">
+    <div class="h-20 px-space-md flex items-center gap-space-sm border-b border-line">
+      <div class="w-10 h-10 rounded-xl grad-ring flex items-center justify-center shadow-lg shadow-violet-900/30">
+        <span class="material-symbols-outlined on-accent text-[22px]">bolt</span>
+      </div>
+      <div class="flex flex-col">
+        <span class="font-display font-bold text-[1.05rem] leading-none grad-text">StockSense AI</span>
+        <span class="font-body text-[0.65rem] text-ink-faint uppercase tracking-wider mt-1">Smart Inventory, Smarter Decisions</span>
+      </div>
+    </div>
+    <div class="flex-1 overflow-y-auto px-space-sm py-space-lg space-y-space-xxs">
+      <div class="px-space-sm pb-space-xs">
+        <span class="font-body text-[0.7rem] text-ink-faint uppercase tracking-widest">Workspace</span>
+      </div>
+      <a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg transition-all text-[0.9rem] {{ 'nav-active font-semibold' if active_page == 'dashboard' else 'text-ink-dim hover:bg-violet/5 hover:text-ink' }}" href="/dashboard">
+        <span class="material-symbols-outlined text-[20px]">monitoring</span><span>Model Insight</span>
+      </a>
+      <a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg transition-all text-[0.9rem] {{ 'nav-active font-semibold' if active_page == 'scoring' else 'text-ink-dim hover:bg-violet/5 hover:text-ink' }}" href="/">
+        <span class="material-symbols-outlined text-[20px]">bolt</span><span>Item Risk Scoring</span>
+      </a>
+      <a href="/items" class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg transition-all text-[0.9rem] {{ 'nav-active font-semibold' if active_page == 'items' else 'text-ink-dim hover:bg-violet/5 hover:text-ink' }}">
+        <span class="material-symbols-outlined text-[20px]">query_stats</span><span>Item Sales Analysis</span>
+      </a>
+      <a id="reorder-nav" href="/reorder" class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg transition-all text-[0.9rem] {{ 'nav-active font-semibold' if active_page == 'reorder' else 'text-ink-dim hover:bg-violet/5 hover:text-ink' }}">
+        <span class="material-symbols-outlined text-[20px]">add_shopping_cart</span><span>Reorder Stock</span>
+      </a>
+      <a href="/reports" class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg transition-all text-[0.9rem] {{ 'nav-active font-semibold' if active_page == 'reports' else 'text-ink-dim hover:bg-violet/5 hover:text-ink' }}">
+        <span class="material-symbols-outlined text-[20px]">assessment</span><span>Reports</span>
+      </a>
+    </div>
+  </div>
+  <a href="/profile" class="block p-space-md border-t border-line hover:bg-violet/5 transition-colors">
+    <div class="flex items-center gap-space-sm group">
+      <div class="w-9 h-9 rounded-full grad-ring flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined on-accent text-[18px]">person</span>
+      </div>
+      <div class="flex flex-col flex-1 min-w-0">
+        <span id="profile-name" class="text-[0.85rem] font-semibold leading-none truncate" style="color:rgb(var(--brand-rgb))">Retail Lead</span>
+        <span id="profile-role" class="text-[0.7rem] text-ink-faint leading-none mt-1 truncate">Ops Manager</span>
+        <span id="profile-shop" class="hidden text-[0.7rem] text-ink-dim leading-none mt-1 truncate"></span>
+      </div>
+      <span class="material-symbols-outlined text-[16px] text-ink-faint opacity-0 group-hover:opacity-100 transition-opacity shrink-0">chevron_right</span>
+    </div>
+  </a>
+</aside>
+
+<script>
+// Profiles: several people can share this browser, each with their own name,
+// role, shop and outlet. Saved in localStorage only (no login/backend).
+window.SSProfiles = (() => {
+  const LIST = 'stocksense_profiles', ACT = 'stocksense_active_profile';
+  const uid = () => 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1000);
+  const load = () => { try { return JSON.parse(localStorage.getItem(LIST)) || []; } catch (e) { return []; } };
+  const persist = l => localStorage.setItem(LIST, JSON.stringify(l));
+  (function init() {
+    let l = load();
+    if (!l.length) {
+      // first run: carry over the single profile saved by the older version
+      l = [{
+        id: uid(),
+        name: localStorage.getItem('stocksense_profile_name') || 'Retail Lead',
+        role: localStorage.getItem('stocksense_profile_role') || 'Ops Manager',
+        shop: localStorage.getItem('stocksense_profile_shop') || '',
+        outlet: localStorage.getItem('stocksense_profile_outlet') || '',
+      }];
+      persist(l);
+    }
+    if (!l.some(p => p.id === localStorage.getItem(ACT))) localStorage.setItem(ACT, l[0].id);
+  })();
+  return {
+    all: load,
+    active() { const id = localStorage.getItem(ACT); const l = load(); return l.find(p => p.id === id) || l[0]; },
+    setActive(id) { localStorage.setItem(ACT, id); },
+    update(id, fields) { persist(load().map(p => p.id === id ? { ...p, ...fields } : p)); },
+    add() {
+      const p = { id: uid(), name: 'New profile', role: 'Ops Manager', shop: '', outlet: '' };
+      persist([...load(), p]); localStorage.setItem(ACT, p.id); return p;
+    },
+    remove(id) {
+      const l = load().filter(p => p.id !== id);
+      if (!l.length) return false;
+      persist(l);
+      if (localStorage.getItem(ACT) === id) localStorage.setItem(ACT, l[0].id);
+      return true;
+    },
+  };
+})();
+
+// Sidebar profile display (the active profile)
+(() => {
+  const p = SSProfiles.active();
+  document.getElementById('profile-name').textContent = p.name || 'Retail Lead';
+  document.getElementById('profile-role').textContent = p.role || 'Ops Manager';
+  const shopLine = [p.shop, p.outlet].filter(Boolean).join(' · ');
+  if (shopLine) {
+    const el = document.getElementById('profile-shop');
+    el.textContent = shopLine;
+    el.classList.remove('hidden');
+  }
+})();
+</script>
+
+<div class="pl-72">
+  <header class="fixed top-0 left-72 right-0 h-20 glass z-40 border-b border-line">
+    <div class="h-20 w-full px-space-xl flex items-center justify-between gap-space-md">
+      <span class="font-display font-semibold text-[1.3rem] text-ink">{% block header_title %}StockSense AI{% endblock %}</span>
+      <div class="flex items-center gap-space-md">
+        <div class="flex items-center gap-space-xs px-space-sm py-1.5 rounded-full border border-line bg-violet/5">
+          <span class="w-2 h-2 rounded-full {{ 'bg-violet animate-pulse' if model_ready else 'bg-danger' }}"></span>
+          <span class="text-[0.8rem] font-medium text-ink">{{ 'Model Live' if model_ready else 'Model Not Trained' }}</span>
+          {% if row_count %}<span class="text-ink-faint text-[0.8rem]">• {{ row_count }} SKUs</span>{% endif %}
+        </div>
+
+        <button id="reorder-open-btn" type="button" title="Reorder any product, with or without a stock-out alert"
+                class="grad-btn flex items-center gap-space-xs px-space-md py-1.5 rounded-lg text-[0.85rem] font-semibold">
+          <span class="material-symbols-outlined text-[18px]">add_shopping_cart</span><span>Reorder</span>
+        </button>
+
+        <button id="theme-toggle-btn" type="button" title="Toggle light/dark mode"
+                class="p-space-xs rounded-lg text-ink-dim hover:bg-violet/5 hover:text-ink transition-colors">
+          <span class="material-symbols-outlined text-[22px]" id="theme-toggle-icon">dark_mode</span>
+        </button>
+
+        <div class="relative">
+          <button id="alert-bell-btn" type="button" class="relative p-space-xs rounded-lg text-ink-dim hover:bg-violet/5 hover:text-ink transition-colors">
+            <span class="material-symbols-outlined text-[22px]">notifications</span>
+            <span id="alert-bell-badge" class="hidden absolute top-0.5 right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-danger text-white text-[10px] leading-4 text-center font-bold"></span>
+          </button>
+          <div id="alert-dropdown" class="hidden absolute right-0 mt-2 w-96 glass-strong rounded-xl shadow-2xl z-50">
+            <div class="flex items-center justify-between px-space-md py-space-sm border-b border-line">
+              <div class="flex gap-space-xs">
+                <button id="tab-alerts" type="button" class="text-[0.8rem] px-space-sm py-1 rounded-full font-semibold">Notifications</button>
+                <button id="tab-reorders" type="button" class="text-[0.8rem] px-space-sm py-1 rounded-full font-semibold">Reorders</button>
+              </div>
+              <button id="alert-clear-btn" type="button" class="text-[0.75rem] text-ink-dim hover:underline">Clear notifications</button>
+            </div>
+            <div id="alert-list" class="max-h-80 overflow-y-auto divide-y divide-violet/10">
+              <div class="px-space-md py-space-md text-[0.85rem] text-ink-faint">No notifications yet.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="w-full pt-20 px-space-xl py-space-lg">
+    <div class="flex flex-col w-full">
+      <div id="global-alert-bar" class="hidden mb-space-md p-space-md rounded-xl flex items-center justify-between gap-space-sm border border-danger/30" style="background:var(--danger-bg)">
+        <div class="flex items-center gap-space-sm">
+          <span class="material-symbols-outlined text-[22px] text-danger">crisis_alert</span>
+          <span class="text-[0.88rem] text-ink" id="global-alert-text"></span>
+        </div>
+        <button type="button" onclick="ShelfWatchAlerts.dismissBar()" class="text-ink-faint hover:text-ink">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+      {% if not model_ready %}
+      <div class="mb-space-md p-space-md rounded-xl border border-danger/30 text-[0.88rem] text-ink" style="background:var(--danger-bg)">
+        <strong>Model not trained yet.</strong> Run <code class="bg-black/30 px-1.5 py-0.5 rounded">python src/train_model.py data/bigmart.csv</code>, then reload.
+      </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</div>
+
+<!-- Reorder modal -->
+<div id="reorder-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-space-md" style="background:rgba(0,0,0,0.45)">
+  <div class="glass-strong rounded-2xl w-full max-w-md p-space-xl space-y-space-md">
+    <div class="flex items-start justify-between gap-space-sm">
+      <div>
+        <span class="text-[0.7rem] text-ink-faint uppercase tracking-widest">Reorder stock</span>
+        <h3 class="font-display font-semibold text-[1.15rem] text-ink mt-0.5" id="reorder-item-label"></h3>
+        <span class="text-[0.78rem] text-danger font-semibold" id="reorder-item-risk"></span>
+      </div>
+      <button type="button" id="reorder-close" class="text-ink-faint hover:text-ink"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <div id="reorder-manual" class="hidden space-y-space-sm">
+      <div class="space-y-space-xxs">
+        <label class="block text-[0.8rem] text-ink-dim" for="ro-cat">Category</label>
+        <select id="ro-cat" class="w-full h-11 px-space-sm bg-violet/5 border border-line text-ink rounded-lg focus:outline-none focus:border-violet"></select>
+      </div>
+      <div class="space-y-space-xxs">
+        <label class="block text-[0.8rem] text-ink-dim" for="ro-sub">Subcategory</label>
+        <select id="ro-sub" class="w-full h-11 px-space-sm bg-violet/5 border border-line text-ink rounded-lg focus:outline-none focus:border-violet"></select>
+      </div>
+      <div class="space-y-space-xxs">
+        <label class="block text-[0.8rem] text-ink-dim" for="ro-outlet">Outlet</label>
+        <select id="ro-outlet" class="w-full h-11 px-space-sm bg-violet/5 border border-line text-ink rounded-lg focus:outline-none focus:border-violet"></select>
+      </div>
+    </div>
+    <div class="space-y-space-xxs">
+      <label class="block text-[0.8rem] text-ink-dim" for="reorder-qty">Quantity to order (units)</label>
+      <div class="flex items-center gap-space-xs">
+        <button type="button" id="reorder-minus" class="w-11 h-11 rounded-lg bg-violet/5 border border-line text-ink text-[1.2rem]">&minus;</button>
+        <input id="reorder-qty" type="number" min="1" value="1" class="flex-1 h-11 px-space-sm text-center bg-violet/5 border border-line text-ink rounded-lg focus:outline-none focus:border-violet">
+        <button type="button" id="reorder-plus" class="w-11 h-11 rounded-lg bg-violet/5 border border-line text-ink text-[1.2rem]">+</button>
+      </div>
+      <p class="text-[0.75rem] text-ink-faint pt-0.5" id="reorder-basis"></p>
+    </div>
+    <div class="flex justify-end gap-space-sm pt-space-xs">
+      <button type="button" id="reorder-cancel" class="px-space-md py-2 rounded-lg border border-line text-ink-dim text-[0.85rem] hover:bg-violet/5">Cancel</button>
+      <button type="button" id="reorder-confirm" class="px-space-lg py-2 rounded-lg grad-btn font-semibold text-[0.85rem] flex items-center gap-space-xs">
+        <span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>Place reorder
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>window.REORDER_DATA = {{ reorder_data | tojson }};</script>
+<script>
+// Shared session-based stock-out alert tracker. Alerts are only added when
+// a real /predict call returns High Risk (reorder quantities are estimated from the sales data),
+// and it resets when the browser tab/session ends (sessionStorage).
+const ShelfWatchAlerts = (() => {
+  const PID = SSProfiles.active().id; // alerts and orders are kept separately per profile
+  const KEY = 'shelfwatch_alerts:' + PID;
+  const RKEY = 'shelfwatch_reorders:' + PID;
+  const DISMISS_KEY = 'shelfwatch_alerts_dismissed_count:' + PID;
+  const NKEY = 'shelfwatch_notifs:' + PID;
+  const SEQ_KEY = 'shelfwatch_order_seq';
+  let tab = 'alerts';
+  let reorderingId = null;
+  let manual = false;
+
+  function setManual(on) {
+    manual = on;
+    document.getElementById('reorder-manual').classList.toggle('hidden', !on);
+    document.getElementById('reorder-item-label').classList.toggle('hidden', on);
+    document.getElementById('reorder-item-risk').classList.toggle('hidden', on);
+  }
+
+  function fillSubs() {
+    const data = window.REORDER_DATA || { subtypes: {} };
+    const cat = document.getElementById('ro-cat').value;
+    document.getElementById('ro-sub').innerHTML = (data.subtypes[cat] || []).map(s => `<option>${s}</option>`).join('');
+  }
+
+  async function refreshSuggestion() {
+    const sub = document.getElementById('ro-sub').value;
+    const outlet = document.getElementById('ro-outlet').value;
+    const basis = document.getElementById('reorder-basis');
+    try {
+      const r = await fetch(`/reorder-suggestion?sub_type=${encodeURIComponent(sub)}&outlet_id=${encodeURIComponent(outlet)}`);
+      const j = await r.json();
+      if (j.suggested_qty) {
+        document.getElementById('reorder-qty').value = j.suggested_qty;
+        basis.textContent = `Suggested: about 1.5 months of stock. This subcategory sells ~${j.monthly_units} units/month at ${j.basis} (estimated from sales ÷ MRP, assuming the sales figures cover one year). Edit as needed.`;
+      } else {
+        basis.textContent = 'No sales history found for this item, so enter the quantity yourself.';
+      }
+    } catch (e) { basis.textContent = 'Could not load a suggestion, so enter the quantity yourself.'; }
+  }
+
+  function openManual() {
+    const data = window.REORDER_DATA || { subtypes: {}, outlets: [] };
+    document.getElementById('ro-cat').innerHTML = Object.keys(data.subtypes).map(c => `<option>${c}</option>`).join('');
+    document.getElementById('ro-outlet').innerHTML = data.outlets.map(o => `<option value="${o.id}">${o.id} · ${o.type}</option>`).join('');
+    const myOutlet = SSProfiles.active().outlet;
+    if (myOutlet) document.getElementById('ro-outlet').value = myOutlet;
+    fillSubs();
+    reorderingId = null;
+    setManual(true);
+    document.getElementById('reorder-qty').value = 10;
+    document.getElementById('reorder-basis').textContent = '';
+    document.getElementById('reorder-modal').classList.remove('hidden');
+    document.getElementById('alert-dropdown').classList.add('hidden');
+    refreshSuggestion();
+  }
+
+  const load = k => { try { return JSON.parse(sessionStorage.getItem(k)) || []; } catch (e) { return []; } };
+  const save = (k, v) => sessionStorage.setItem(k, JSON.stringify(v));
+  const getAll = () => load(KEY);
+  const getReorders = () => load(RKEY);
+  const getNotifs = () => load(NKEY);
+
+  // ---- order ids, toast and order-placed notification ----
+  function nextOrderId() {
+    const seq = (parseInt(sessionStorage.getItem(SEQ_KEY) || '0', 10) || 0) + 1;
+    sessionStorage.setItem(SEQ_KEY, String(seq));
+    const d = new Date();
+    const ymd = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+    return `ORD-${ymd}-${String(seq).padStart(3, '0')}`;
+  }
+
+  function showToast(orderId, label, qty) {
+    let host = document.getElementById('toast-host');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'toast-host';
+      host.className = 'fixed top-24 right-6 z-[70] flex flex-col gap-space-sm';
+      document.body.appendChild(host);
+    }
+    const t = document.createElement('div');
+    t.className = 'glass-strong rounded-xl p-space-md flex items-start gap-space-sm w-96 max-w-[90vw] shadow-2xl';
+    t.style.borderLeft = '4px solid #059669';
+    t.innerHTML = `
+      <span class="material-symbols-outlined text-[24px] shrink-0" style="color:#059669">check_circle</span>
+      <div class="flex-1 min-w-0">
+        <div class="text-[0.95rem] font-semibold text-ink">Order placed</div>
+        <div class="text-[0.82rem] text-ink mt-0.5">Order ID: <span class="font-semibold">${orderId}</span></div>
+        <div class="text-[0.78rem] text-ink-dim mt-0.5">${label} · ${qty} units</div>
+      </div>
+      <button type="button" class="text-ink-faint hover:text-ink shrink-0"><span class="material-symbols-outlined text-[18px]">close</span></button>`;
+    t.querySelector('button').addEventListener('click', () => t.remove());
+    host.appendChild(t);
+    setTimeout(() => t.remove(), 7000);
+  }
+
+  function placeOrder(recordId, label, qty) {
+    const orderId = nextOrderId();
+    const time = new Date().toLocaleTimeString();
+    const reorders = getReorders();
+    reorders.unshift({ id: recordId, orderId, label, qty, time, date: new Date().toLocaleDateString(), status: 'ordered' });
+    save(RKEY, reorders);
+    const notifs = getNotifs();
+    notifs.unshift({ id: 'n' + Date.now() + Math.floor(Math.random() * 1000), orderId, label, qty, time, read: false });
+    save(NKEY, notifs.slice(0, 30));
+    showToast(orderId, label, qty);
+  }
+
+  function add(record) {
+    const alerts = getAll();
+    const id = 'a' + Date.now() + Math.floor(Math.random() * 1000);
+    alerts.unshift({ ...record, id, reordered: false, time: new Date().toLocaleTimeString() });
+    save(KEY, alerts.slice(0, 20));
+    render();
+    return id;
+  }
+
+  function clear() {
+    // Only notifications/alerts are cleared. Orders (RKEY) stay, so the
+    // Reorder Stock page keeps its history.
+    [KEY, NKEY, DISMISS_KEY].forEach(k => sessionStorage.removeItem(k));
+    render();
+  }
+
+  function dismissBar() {
+    sessionStorage.setItem(DISMISS_KEY, String(getAll().length));
+    render();
+  }
+
+  // ---- reorder flow ----
+  function openReorder(id) {
+    const a = getAll().find(x => x.id === id);
+    if (!a) return;
+    reorderingId = id;
+    setManual(false);
+    const r = a.reorder;
+    document.getElementById('reorder-item-label').textContent = a.label;
+    document.getElementById('reorder-item-risk').textContent = a.probability + '% stock-out risk';
+    document.getElementById('reorder-qty').value = r ? r.suggested_qty : 10;
+    document.getElementById('reorder-basis').textContent = r
+      ? `Suggested: about 1.5 months of stock. This subcategory sells ~${r.monthly_units} units/month at ${r.basis} (estimated from sales ÷ MRP, assuming the sales figures cover one year). Edit as needed.`
+      : 'No sales history found for this item, so enter the quantity yourself.';
+    document.getElementById('reorder-modal').classList.remove('hidden');
+    document.getElementById('alert-dropdown').classList.add('hidden');
+  }
+
+  function closeReorder() {
+    document.getElementById('reorder-modal').classList.add('hidden');
+    reorderingId = null;
+    setManual(false);
+  }
+
+  function confirmReorder() {
+    const qty = Math.max(1, parseInt(document.getElementById('reorder-qty').value, 10) || 1);
+    if (manual) {
+      const cat = document.getElementById('ro-cat').value;
+      const sub = document.getElementById('ro-sub').value;
+      const outlet = document.getElementById('ro-outlet').value;
+      if (!sub || !outlet) return;
+      placeOrder('m' + Date.now() + Math.floor(Math.random() * 1000), `${sub} (${cat}) @ ${outlet}`, qty);
+      closeReorder();
+      render();
+      return;
+    }
+    const alerts = getAll();
+    const a = alerts.find(x => x.id === reorderingId);
+    if (!a) return closeReorder();
+    a.reordered = true;
+    save(KEY, alerts);
+    placeOrder(a.id, a.label, qty);
+    closeReorder();
+    render();
+  }
+
+  function markReceived(id) {
+    save(RKEY, getReorders().map(r => r.id === id ? { ...r, status: 'received', receivedAt: new Date().toLocaleString() } : r));
+    save(KEY, getAll().filter(a => a.id !== id));
+    render();
+  }
+
+  // ---- rendering ----
+  const ACTIVE_TAB = 'text-[0.8rem] px-space-sm py-1 rounded-full font-semibold grad-btn';
+  const IDLE_TAB = 'text-[0.8rem] px-space-sm py-1 rounded-full font-semibold text-ink-dim hover:bg-violet/10';
+
+  function render() {
+    const alerts = getAll();
+    const reorders = getReorders().filter(r => r.status !== 'received');
+    const pending = alerts.filter(a => !a.reordered);
+    const notifs = getNotifs();
+    const unread = notifs.filter(n => !n.read).length;
+    const badge = document.getElementById('alert-bell-badge');
+    const list = document.getElementById('alert-list');
+    const bar = document.getElementById('global-alert-bar');
+    const barText = document.getElementById('global-alert-text');
+    const dismissedAt = parseInt(sessionStorage.getItem(DISMISS_KEY) || '0', 10);
+
+    const tA = document.getElementById('tab-alerts');
+    const tR = document.getElementById('tab-reorders');
+    tA.textContent = `Notifications (${pending.length + notifs.length})`;
+    tR.textContent = `Reorders (${reorders.length})`;
+    document.getElementById('alert-clear-btn').classList.toggle('hidden', tab !== 'alerts');
+    tA.className = tab === 'alerts' ? ACTIVE_TAB : IDLE_TAB;
+    tR.className = tab === 'reorders' ? ACTIVE_TAB : IDLE_TAB;
+
+    const badgeCount = pending.length + unread;
+    if (badgeCount > 0) {
+      badge.textContent = badgeCount > 9 ? '9+' : badgeCount;
+      badge.classList.remove('hidden');
+    } else {
+      badge.classList.add('hidden');
+    }
+
+    const orderRows = notifs.map(n => `
+        <div class="px-4 py-3" style="background:rgba(5,150,105,0.07)">
+          <div class="flex items-center gap-space-xs">
+            <span class="material-symbols-outlined text-[20px]" style="color:#059669">check_circle</span>
+            <span class="text-[0.85rem] font-semibold text-ink">Order placed</span>
+            <span class="ml-auto text-[0.72rem] text-ink-faint">${n.time}</span>
+          </div>
+          <div class="text-[0.82rem] text-ink mt-1">Order ID: <span class="font-semibold">${n.orderId}</span></div>
+          <div class="text-[0.78rem] text-ink-dim">${n.label} · ${n.qty} units</div>
+        </div>`).join('');
+
+    if (tab === 'alerts') {
+      list.innerHTML = (alerts.length || notifs.length) ? orderRows + alerts.map(a => `
+        <div class="px-4 py-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[0.85rem] text-ink">${a.label}</span>
+            <span class="text-[0.8rem] text-danger font-semibold shrink-0">${a.probability}%</span>
+          </div>
+          <div class="flex items-center justify-between mt-1">
+            <span class="text-[0.72rem] text-ink-faint">${a.time}</span>
+            ${a.reordered
+              ? '<span class="text-[0.75rem] font-semibold" style="color:#059669">Reorder placed ✓</span>'
+              : `<button type="button" data-reorder="${a.id}" class="text-[0.75rem] font-semibold px-space-sm py-1 rounded-lg grad-btn">Reorder</button>`}
+          </div>
+        </div>`).join('')
+        : '<div class="px-4 py-4 text-[0.85rem] text-ink-faint">No notifications yet.</div>';
+    } else {
+      list.innerHTML = reorders.length ? reorders.map(r => `
+        <div class="px-4 py-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[0.85rem] text-ink">${r.label}</span>
+            <span class="text-[0.8rem] text-ink font-semibold shrink-0">${r.qty} units</span>
+          </div>
+          <div class="flex items-center justify-between mt-1">
+            <span class="text-[0.72rem] text-ink-faint"><span class="font-semibold text-ink">${r.orderId || ''}</span> · ${r.time}</span>
+            <button type="button" data-received="${r.id}" class="text-[0.75rem] font-semibold px-space-sm py-1 rounded-lg border border-line text-ink-dim hover:bg-violet/10">Mark received</button>
+          </div>
+        </div>`).join('')
+        : '<div class="px-4 py-4 text-[0.85rem] text-ink-faint">No open orders. <a href="/reorder" class="underline">See all orders</a></div>';
+    }
+    document.dispatchEvent(new CustomEvent('reorders-changed'));
+
+    if (pending.length > 0 && alerts.length !== dismissedAt) {
+      const latest = pending[0];
+      barText.textContent = pending.length === 1
+        ? `1 item flagged as high stock-out risk (${latest.label}, ${latest.probability}%). Reorder it from the bell.`
+        : `${pending.length} items flagged as high stock-out risk. Latest: ${latest.label} (${latest.probability}%). Reorder them from the bell.`;
+      bar.classList.remove('hidden');
+    } else {
+      bar.classList.add('hidden');
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    render();
+    const bellBtn = document.getElementById('alert-bell-btn');
+    const dropdown = document.getElementById('alert-dropdown');
+    bellBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      dropdown.classList.toggle('hidden');
+      if (!dropdown.classList.contains('hidden')) {
+        tab = 'alerts';
+        save(NKEY, getNotifs().map(n => ({ ...n, read: true })));
+      }
+      render();
+    });
+    document.addEventListener('click', () => dropdown.classList.add('hidden'));
+    dropdown.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const rb = e.target.closest('[data-reorder]');
+      if (rb) return openReorder(rb.dataset.reorder);
+      const rc = e.target.closest('[data-received]');
+      if (rc) return markReceived(rc.dataset.received);
+    });
+    document.getElementById('alert-clear-btn').addEventListener('click', clear);
+    document.getElementById('tab-alerts').addEventListener('click', () => { tab = 'alerts'; render(); });
+    document.getElementById('tab-reorders').addEventListener('click', () => { tab = 'reorders'; render(); });
+
+    const qty = document.getElementById('reorder-qty');
+    document.getElementById('reorder-plus').addEventListener('click', () => { qty.value = (parseInt(qty.value, 10) || 0) + 1; });
+    document.getElementById('reorder-minus').addEventListener('click', () => { qty.value = Math.max(1, (parseInt(qty.value, 10) || 2) - 1); });
+    document.getElementById('reorder-confirm').addEventListener('click', confirmReorder);
+    document.getElementById('reorder-open-btn').addEventListener('click', (e) => { e.stopPropagation(); openManual(); });
+    document.getElementById('ro-cat').addEventListener('change', () => { fillSubs(); refreshSuggestion(); });
+    document.getElementById('ro-sub').addEventListener('change', refreshSuggestion);
+    document.getElementById('ro-outlet').addEventListener('change', refreshSuggestion);
+    document.getElementById('reorder-cancel').addEventListener('click', closeReorder);
+    document.getElementById('reorder-close').addEventListener('click', closeReorder);
+    document.getElementById('reorder-modal').addEventListener('click', (e) => { if (e.target.id === 'reorder-modal') closeReorder(); });
+  });
+
+  return { add, clear, dismissBar, getAll, openReorder, openManual, getReorders, markReceived };
+})();
+
+// --- light/dark theme toggle ---
+(() => {
+  const THEME_KEY = 'stocksense_theme';
+  const icon = document.getElementById('theme-toggle-icon');
+  const btn = document.getElementById('theme-toggle-btn');
+
+  function applyIcon(theme) {
+    icon.textContent = theme === 'dark' ? 'light_mode' : 'dark_mode';
+  }
+
+  applyIcon(document.documentElement.getAttribute('data-theme') || 'light');
+
+  btn.addEventListener('click', () => {
+    const current = document.documentElement.getAttribute('data-theme') || 'light';
+    const next = current === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem(THEME_KEY, next);
+    applyIcon(next);
+  });
+})();
+</script>
+
+</body>
+</html>

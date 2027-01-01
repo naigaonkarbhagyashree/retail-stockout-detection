@@ -1,0 +1,103 @@
+{
+  "Baking Goods": [
+    "Baking Chips & Sprinkles",
+    "Baking Flour & Yeast",
+    "Baking Soda & Powder",
+    "Cake Mixes & Flavors"
+  ],
+  "Breads": [
+    "Buns & Rolls",
+    "Garlic Bread & Crusts",
+    "Pita & Flatbreads",
+    "White & Brown Bread"
+  ],
+  "Breakfast": [
+    "Breakfast Bars",
+    "Cornflakes & Cereals",
+    "Oats & Musli",
+    "Pancake & Dosa Mixes"
+  ],
+  "Canned": [
+    "Canned Fish",
+    "Canned Fruits & Syrups",
+    "Canned Soups & Purees",
+    "Canned Vegetables & Beans"
+  ],
+  "Dairy": [
+    "Butter & Ghee",
+    "Cheese",
+    "Cream & Milk Powder",
+    "Milk",
+    "Paneer & Cottage Cheese",
+    "Yogurt & Curd"
+  ],
+  "Frozen Foods": [
+    "Frozen Desserts & Ice Cream",
+    "Frozen Meat Cutlets",
+    "Frozen Peas & Veggies",
+    "Frozen Snacks & Ready-to-Eat"
+  ],
+  "Fruits and Vegetables": [
+    "Exotic Produce",
+    "Fresh Fruits",
+    "Fresh Vegetables",
+    "Leafy Greens",
+    "Root Vegetables"
+  ],
+  "Hard Drinks": [
+    "Beer & Cider",
+    "Rums & Liqueurs",
+    "Whiskey & Spirits",
+    "Wine"
+  ],
+  "Health and Hygiene": [
+    "Hair Care",
+    "Oral Care",
+    "Sanitizers & First Aid",
+    "Skin & Face Care",
+    "Soaps & Body Wash"
+  ],
+  "Household": [
+    "Air Fresheners",
+    "Detergents & Cleaners",
+    "Kitchen Supplies",
+    "Paper & Tissues",
+    "Pest Control"
+  ],
+  "Meat": [
+    "Beef & Pork",
+    "Chicken & Poultry",
+    "Mutton & Lamb",
+    "Processed Meat & Sausages"
+  ],
+  "Others": [
+    "Miscellaneous Goods",
+    "Pet Supplies",
+    "Stationery & Office"
+  ],
+  "Seafood": [
+    "Crabs & Shellfish",
+    "Freshwater Fish",
+    "Marine Fish",
+    "Prawns & Shrimps"
+  ],
+  "Snack Foods": [
+    "Biscuits & Cookies",
+    "Chocolates & Candy",
+    "Namkeen & Savories",
+    "Nuts & Dry Fruits",
+    "Potato Chips & Crisps"
+  ],
+  "Soft Drinks": [
+    "Carbonated Sodas",
+    "Energy & Sports Drinks",
+    "Flavored Water & Iced Tea",
+    "Fruit Juices & Nectars"
+  ],
+  "Starchy Foods": [
+    "Corn & Grains",
+    "Pasta & Noodles",
+    "Potatoes & Tuber",
+    "Rice & Oats"
+  ]
+}

@@ -1,0 +1,296 @@
+{% extends "base.html" %}
+{% block header_title %}Item Sales Analysis{% endblock %}
+
+{% block content %}
+<div class="space-y-space-lg">
+
+  <!-- Item picker -->
+  <!-- relative z-20: the card has backdrop-filter (its own stacking context), so without this the cards below paint over the dropdown -->
+  <div class="glass p-space-xl rounded-2xl space-y-space-sm relative z-20">
+    <div>
+      <h2 class="font-display font-semibold text-[1.2rem] text-ink">Pick any item</h2>
+      <p class="text-[0.78rem] text-ink-faint mt-0.5">Search by Item ID, subcategory or category (for example <span class="font-semibold">FDJ15</span> or <span class="font-semibold">Butter</span>).</p>
+    </div>
+    <div class="flex flex-col sm:flex-row gap-space-sm max-w-3xl">
+    <select id="item-cat-filter" class="sm:w-60 h-12 px-space-sm bg-violet/5 border border-line text-ink rounded-xl focus:outline-none focus:border-violet" aria-label="Filter by category"></select>
+    <div class="relative flex-1">
+      <input id="item-search" type="text" autocomplete="off" placeholder="Search all items, or click to browse the full list..."
+             class="w-full h-12 px-space-md bg-violet/5 border border-line text-ink rounded-xl focus:outline-none focus:border-violet transition-colors">
+      <div id="item-results" class="hidden absolute left-0 right-0 mt-1 glass-strong rounded-xl shadow-2xl z-50 max-h-96 overflow-y-auto divide-y divide-violet/10" style="background:var(--glass-strong-bg)"></div>
+    </div>
+    </div>
+  </div>
+
+  <div id="item-error" class="hidden glass p-space-lg rounded-2xl text-[0.9rem] text-ink-dim"></div>
+
+  <div id="item-view" class="hidden space-y-space-lg">
+
+    <!-- Header + KPIs -->
+    <div class="glass p-space-xl rounded-2xl space-y-space-md">
+      <div>
+        <span class="text-[0.7rem] text-ink-faint uppercase tracking-widest">Sales analysis</span>
+        <h2 class="font-display font-bold text-[1.6rem] text-ink leading-tight"><span id="iv-id"></span></h2>
+        <p class="text-[0.85rem] text-ink-dim" id="iv-sub"></p>
+      </div>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-space-md">
+        <div class="p-space-md rounded-xl border" style="background:rgba(121,13,22,0.07); border-color:rgba(121,13,22,0.2)">
+          <span class="text-[0.7rem] text-ink-faint uppercase tracking-wider block">Total sales</span>
+          <span class="font-display text-[1.5rem] font-bold grad-text" id="kpi-sales">-</span>
+        </div>
+        <div class="p-space-md rounded-xl border border-line bg-violet/5">
+          <span class="text-[0.7rem] text-ink-faint uppercase tracking-wider block">Est. units sold</span>
+          <span class="font-display text-[1.5rem] font-bold grad-text" id="kpi-units">-</span>
+        </div>
+        <div class="p-space-md rounded-xl border border-line bg-violet/5">
+          <span class="text-[0.7rem] text-ink-faint uppercase tracking-wider block">Average price (MRP)</span>
+          <span class="font-display text-[1.5rem] font-bold grad-text" id="kpi-mrp">-</span>
+        </div>
+        <div class="p-space-md rounded-xl border border-line bg-violet/5">
+          <span class="text-[0.7rem] text-ink-faint uppercase tracking-wider block">Sold in outlets</span>
+          <span class="font-display text-[1.5rem] font-bold grad-text" id="kpi-outlets">-</span>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+        <div class="p-space-md rounded-xl border border-line">
+          <span class="text-[0.7rem] text-ink-faint uppercase tracking-wider block">Rank among all items</span>
+          <span class="text-[1.1rem] font-semibold text-ink" id="rank-all"></span>
+        </div>
+        <div class="p-space-md rounded-xl border border-line">
+          <span class="text-[0.7rem] text-ink-faint uppercase tracking-wider block" id="rank-cat-label">Rank in category</span>
+          <span class="text-[1.1rem] font-semibold text-ink" id="rank-cat"></span>
+          <span class="text-[0.75rem] text-ink-dim block mt-0.5" id="vs-cat"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sales by outlet -->
+    <div class="glass p-space-xl rounded-2xl space-y-space-sm">
+      <h3 class="font-display font-semibold text-[1.1rem] text-ink">Sales by outlet</h3>
+      <div id="outlet-bars" class="space-y-space-xs"></div>
+    </div>
+
+    <!-- Loss simulator -->
+    <div class="glass p-space-xl rounded-2xl space-y-space-lg">
+      <div>
+        <h3 class="font-display font-semibold text-[1.1rem] text-ink">If this item does not sell for N days</h3>
+        <p class="text-[0.78rem] text-ink-faint mt-0.5">Choose the number of days and see how much sales you would lose.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-space-lg">
+        <div class="space-y-space-md">
+          <div class="space-y-space-xxs">
+            <label class="block text-[0.8rem] text-ink-dim" for="days-input">Number of days (N)</label>
+            <div class="flex items-center gap-space-xs">
+              <button type="button" id="days-minus" class="w-11 h-11 rounded-lg bg-violet/5 border border-line text-ink text-[1.2rem]">&minus;</button>
+              <input id="days-input" type="number" min="1" max="365" value="7" class="w-28 h-11 px-space-sm text-center bg-violet/5 border border-line text-ink rounded-lg focus:outline-none focus:border-violet">
+              <button type="button" id="days-plus" class="w-11 h-11 rounded-lg bg-violet/5 border border-line text-ink text-[1.2rem]">+</button>
+              <span class="text-[0.85rem] text-ink-dim">days</span>
+            </div>
+            <input id="days-range" type="range" min="1" max="365" step="1" value="7" class="w-full h-2 mt-space-sm rounded-full bg-violet/10 appearance-none cursor-pointer accent-violet" aria-label="Number of days">
+            <div class="flex justify-between text-[0.7rem] text-ink-faint"><span>1</span><span>365</span></div>
+          </div>
+          <div class="flex flex-wrap gap-space-xs" id="day-chips">
+            <button type="button" data-d="1" class="chip text-[0.78rem] px-space-sm py-1 rounded-full border border-line">1 day</button>
+            <button type="button" data-d="3" class="chip text-[0.78rem] px-space-sm py-1 rounded-full border border-line">3 days</button>
+            <button type="button" data-d="7" class="chip text-[0.78rem] px-space-sm py-1 rounded-full border border-line">1 week</button>
+            <button type="button" data-d="14" class="chip text-[0.78rem] px-space-sm py-1 rounded-full border border-line">2 weeks</button>
+            <button type="button" data-d="30" class="chip text-[0.78rem] px-space-sm py-1 rounded-full border border-line">1 month</button>
+            <button type="button" data-d="90" class="chip text-[0.78rem] px-space-sm py-1 rounded-full border border-line">3 months</button>
+          </div>
+          <div class="space-y-space-xxs">
+            <label class="block text-[0.8rem] text-ink-dim" for="scope-select">Where is it not selling?</label>
+            <select id="scope-select" class="w-full h-11 px-space-sm bg-violet/5 border border-line text-ink rounded-lg focus:outline-none focus:border-violet"></select>
+          </div>
+        </div>
+
+        <div class="p-space-lg rounded-2xl border space-y-space-xs" style="background:rgba(121,13,22,0.07); border-color:rgba(121,13,22,0.2)">
+          <span class="text-[0.7rem] text-ink-faint uppercase tracking-wider block">Estimated sales lost</span>
+          <span class="font-display text-[2.4rem] font-bold grad-text leading-none block" id="loss-total">-</span>
+          <span class="text-[0.85rem] text-ink-dim block" id="loss-formula"></span>
+          <div class="grid grid-cols-2 gap-space-sm pt-space-sm">
+            <div>
+              <span class="text-[0.7rem] text-ink-faint uppercase tracking-wider block">Units not sold</span>
+              <span class="text-[1.1rem] font-semibold text-ink" id="loss-units">-</span>
+            </div>
+            <div>
+              <span class="text-[0.7rem] text-ink-faint uppercase tracking-wider block">Share of yearly sales</span>
+              <span class="text-[1.1rem] font-semibold text-ink" id="loss-share">-</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-[0.85rem]">
+          <thead>
+            <tr class="text-[0.7rem] text-ink-faint uppercase tracking-wider border-b border-line">
+              <th class="py-2 pr-space-md font-medium">Outlet</th>
+              <th class="py-2 pr-space-md font-medium text-right">Sales per day</th>
+              <th class="py-2 font-medium text-right" id="loss-col-head">Loss</th>
+            </tr>
+          </thead>
+          <tbody id="loss-body"></tbody>
+        </table>
+      </div>
+
+      <p class="text-[0.78rem] text-ink-faint pt-space-sm border-t border-line">
+        Estimate = average sales per day &times; number of days. Sales per day = yearly sales &divide; 365 (assumes the dataset covers one year). It does not count customers who buy another product instead, so the real loss can be lower.
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  let ALL = [];
+  let cur = null;
+  const inr = n => '₹' + Math.round(n).toLocaleString('en-IN');
+  const num = (n, d = 0) => Number(n).toLocaleString('en-IN', { maximumFractionDigits: d });
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const $ = id => document.getElementById(id);
+  const ACTIVE = 'chip text-[0.78rem] px-space-sm py-1 rounded-full border border-transparent grad-btn';
+  const IDLE = 'chip text-[0.78rem] px-space-sm py-1 rounded-full border border-line text-ink-dim bg-violet/5 hover:bg-violet/10';
+
+  // ---------- search ----------
+  function filtered(q) {
+    q = q.trim().toLowerCase();
+    const cat = $('item-cat-filter').value;
+    return ALL.filter(i => (cat === 'all' || i.category === cat) &&
+      (!q || (i.id + ' ' + i.subcategory + ' ' + i.category).toLowerCase().includes(q)));
+  }
+
+  function showResults(q) {
+    const box = $('item-results');
+    const list = filtered(q);
+    const head = `<div class="sticky top-0 px-4 py-2 text-[0.72rem] text-ink-faint uppercase tracking-wider" style="background:var(--glass-strong-bg)">Showing all ${list.length.toLocaleString('en-IN')} of ${ALL.length.toLocaleString('en-IN')} items${list.length > 8 ? ' (scroll)' : ''}</div>`;
+    if (!list.length) { box.innerHTML = head + '<div class="px-4 py-3 text-[0.85rem] text-ink-faint">No item found.</div>'; box.classList.remove('hidden'); return; }
+    box.innerHTML = head + list.map(i => `
+      <button type="button" data-id="${esc(i.id)}" class="w-full text-left px-4 py-2.5 hover:bg-violet/10 transition-colors">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[0.9rem] font-semibold text-ink">${esc(i.id)}</span>
+          <span class="text-[0.78rem] text-ink-dim">${inr(i.sales)}</span>
+        </div>
+        <div class="text-[0.75rem] text-ink-faint">${esc(i.subcategory)} · ${esc(i.category)}</div>
+      </button>`).join('');
+    box.classList.remove('hidden');
+  }
+
+  // ---------- load + render an item ----------
+  async function selectItem(id) {
+    $('item-results').classList.add('hidden');
+    $('item-error').classList.add('hidden');
+    try {
+      const r = await fetch('/api/item/' + encodeURIComponent(id));
+      if (!r.ok) throw new Error('not found');
+      cur = await r.json();
+    } catch (e) {
+      $('item-view').classList.add('hidden');
+      $('item-error').textContent = 'Could not load that item. Please pick another one.';
+      $('item-error').classList.remove('hidden');
+      return;
+    }
+    $('item-search').value = cur.id;
+    renderItem();
+  }
+
+  function renderItem() {
+    const d = cur;
+    $('item-view').classList.remove('hidden');
+    $('iv-id').textContent = d.id;
+    $('iv-sub').textContent = `${d.subcategory} · ${d.category}`;
+    $('kpi-sales').textContent = inr(d.total_sales);
+    $('kpi-units').textContent = num(d.total_units);
+    $('kpi-mrp').textContent = inr(d.avg_mrp);
+    $('kpi-outlets').textContent = d.n_outlets;
+    $('rank-all').textContent = `#${num(d.rank)} of ${num(d.n_items)} items`;
+    $('rank-cat-label').textContent = `Rank in ${d.category}`;
+    $('rank-cat').textContent = `#${d.cat_rank} of ${d.n_cat_items} items`;
+    $('vs-cat').textContent = d.vs_category == null ? '' :
+      (d.vs_category >= 1 ? `${d.vs_category}× the category average (${inr(d.cat_avg_sales)})` : `${d.vs_category}× the category average (${inr(d.cat_avg_sales)}), so below average`);
+
+    const max = Math.max(...d.outlets.map(o => o.sales)) || 1;
+    $('outlet-bars').innerHTML = d.outlets.map(o => `
+      <div class="p-space-xs rounded-lg hover:bg-violet/5 transition-colors">
+        <div class="flex items-baseline justify-between gap-space-sm">
+          <span class="text-[0.85rem] text-ink">${esc(o.outlet)} <span class="text-[0.7rem] text-ink-faint">${esc(o.type)}</span></span>
+          <span class="text-[0.85rem] font-semibold" style="color:#790D16">${inr(o.sales)}</span>
+        </div>
+        <div class="flex items-center gap-space-xs mt-1">
+          <div class="flex-1 h-1.5 rounded-full bg-violet/10 overflow-hidden"><div class="h-full rounded-full" style="width:${(o.sales / max * 100).toFixed(1)}%; background:#790D16"></div></div>
+          <span class="text-[0.7rem] text-ink-faint shrink-0">~${num(o.units)} units</span>
+        </div>
+      </div>`).join('');
+
+    $('scope-select').innerHTML = '<option value="all">All outlets</option>' +
+      d.outlets.map(o => `<option value="${esc(o.outlet)}">${esc(o.outlet)} only</option>`).join('');
+    renderLoss();
+  }
+
+  // ---------- loss simulator ----------
+  function getDays() {
+    const v = parseInt($('days-input').value, 10);
+    return isNaN(v) ? 0 : Math.min(Math.max(v, 0), 365);
+  }
+
+  function setDays(n, from) {
+    n = Math.min(Math.max(parseInt(n, 10) || 1, 1), 365);
+    if (from !== 'input') $('days-input').value = n;
+    if (from !== 'range') $('days-range').value = n;
+    renderLoss();
+  }
+
+  function renderLoss() {
+    if (!cur) return;
+    const n = getDays();
+    const scope = $('scope-select').value;
+    const rows = cur.outlets.filter(o => scope === 'all' || o.outlet === scope);
+    const daily = rows.reduce((s, o) => s + o.sales / 365, 0);
+    const unitsDaily = rows.reduce((s, o) => s + o.units / 365, 0);
+    const yearly = rows.reduce((s, o) => s + o.sales, 0);
+
+    $('loss-total').textContent = inr(daily * n);
+    $('loss-formula').textContent = `${n} day${n === 1 ? '' : 's'} × ${inr(daily)} per day`;
+    $('loss-units').textContent = '~' + num(unitsDaily * n);
+    $('loss-share').textContent = yearly ? (daily * n / yearly * 100).toFixed(1) + '%' : '-';
+    $('loss-col-head').textContent = `Loss in ${n} day${n === 1 ? '' : 's'}`;
+    $('loss-body').innerHTML = rows.map(o => `
+      <tr class="border-b border-line/50">
+        <td class="py-2.5 pr-space-md text-ink">${esc(o.outlet)} <span class="text-[0.7rem] text-ink-faint">${esc(o.type)}</span></td>
+        <td class="py-2.5 pr-space-md text-ink-dim text-right">${inr(o.sales / 365)}</td>
+        <td class="py-2.5 text-right font-semibold" style="color:#e11d48">${inr(o.sales / 365 * n)}</td>
+      </tr>`).join('');
+    document.querySelectorAll('#day-chips .chip').forEach(b => { b.className = +b.dataset.d === n ? ACTIVE : IDLE; });
+  }
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    try { ALL = await (await fetch('/api/items')).json(); } catch (e) { ALL = []; }
+    if (!ALL.length) { $('item-error').textContent = 'No sales data found (data/bigmart.csv).'; $('item-error').classList.remove('hidden'); return; }
+
+    // category filter: every category in the dataset, with its item count
+    const counts = {};
+    ALL.forEach(i => { counts[i.category] = (counts[i.category] || 0) + 1; });
+    $('item-cat-filter').innerHTML = `<option value="all">All categories (${ALL.length.toLocaleString('en-IN')} items)</option>` +
+      Object.keys(counts).sort().map(c => `<option value="${esc(c)}">${esc(c)} (${counts[c]})</option>`).join('');
+    $('item-cat-filter').addEventListener('change', () => { $('item-search').value = ''; $('item-search').focus(); showResults(''); });
+
+    const s = $('item-search');
+    s.addEventListener('input', () => showResults(s.value));
+    s.addEventListener('focus', () => { s.select(); showResults(''); });
+    s.addEventListener('keydown', e => { if (e.key === 'Enter') { const hit = ALL.find(i => i.id.toLowerCase() === s.value.trim().toLowerCase()) || filtered(s.value)[0]; if (hit) selectItem(hit.id); } });
+    $('item-results').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) selectItem(b.dataset.id); });
+    document.addEventListener('click', e => { if (!e.target.closest('#item-search') && !e.target.closest('#item-results') && !e.target.closest('#item-cat-filter')) $('item-results').classList.add('hidden'); });
+
+
+    $('days-input').addEventListener('input', () => { const v = getDays(); if (v >= 1) $('days-range').value = v; renderLoss(); });
+    $('days-input').addEventListener('blur', () => setDays(getDays() || 1));
+    $('days-range').addEventListener('input', () => setDays($('days-range').value, 'range'));
+    $('days-plus').addEventListener('click', () => setDays(getDays() + 1));
+    $('days-minus').addEventListener('click', () => setDays(getDays() - 1));
+    $('day-chips').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) setDays(b.dataset.d); });
+    $('scope-select').addEventListener('change', renderLoss);
+
+    selectItem(ALL[0].id); // start with the best seller
+  });
+})();
+</script>
+{% endblock %}

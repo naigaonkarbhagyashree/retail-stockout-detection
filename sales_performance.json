@@ -1,0 +1,126 @@
+{
+  "top_sellers": [
+    {
+      "item_type": "Seafood",
+      "item_sub_type": "Freshwater Fish",
+      "avg_sales": 3392.05,
+      "n_rows": 12
+    },
+    {
+      "item_type": "Starchy Foods",
+      "item_sub_type": "Rice & Oats",
+      "avg_sales": 2812.35,
+      "n_rows": 51
+    },
+    {
+      "item_type": "Household",
+      "item_sub_type": "Air Fresheners",
+      "avg_sales": 2633.73,
+      "n_rows": 199
+    },
+    {
+      "item_type": "Breakfast",
+      "item_sub_type": "Pancake & Dosa Mixes",
+      "avg_sales": 2597.75,
+      "n_rows": 37
+    },
+    {
+      "item_type": "Health and Hygiene",
+      "item_sub_type": "Skin & Face Care",
+      "avg_sales": 2573.54,
+      "n_rows": 100
+    },
+    {
+      "item_type": "Fruits and Vegetables",
+      "item_sub_type": "Fresh Vegetables",
+      "avg_sales": 2528.39,
+      "n_rows": 305
+    },
+    {
+      "item_type": "Frozen Foods",
+      "item_sub_type": "Frozen Peas & Veggies",
+      "avg_sales": 2513.91,
+      "n_rows": 246
+    },
+    {
+      "item_type": "Seafood",
+      "item_sub_type": "Crabs & Shellfish",
+      "avg_sales": 2462.74,
+      "n_rows": 27
+    },
+    {
+      "item_type": "Snack Foods",
+      "item_sub_type": "Biscuits & Cookies",
+      "avg_sales": 2436.21,
+      "n_rows": 245
+    },
+    {
+      "item_type": "Canned",
+      "item_sub_type": "Canned Fish",
+      "avg_sales": 2433.96,
+      "n_rows": 203
+    }
+  ],
+  "low_sellers": [
+    {
+      "item_type": "Seafood",
+      "item_sub_type": "Prawns & Shrimps",
+      "avg_sales": 1483.6,
+      "n_rows": 16
+    },
+    {
+      "item_type": "Breakfast",
+      "item_sub_type": "Breakfast Bars",
+      "avg_sales": 1556.2,
+      "n_rows": 41
+    },
+    {
+      "item_type": "Meat",
+      "item_sub_type": "Chicken & Poultry",
+      "avg_sales": 1656.44,
+      "n_rows": 94
+    },
+    {
+      "item_type": "Health and Hygiene",
+      "item_sub_type": "Hair Care",
+      "avg_sales": 1667.12,
+      "n_rows": 110
+    },
+    {
+      "item_type": "Starchy Foods",
+      "item_sub_type": "Pasta & Noodles",
+      "avg_sales": 1667.44,
+      "n_rows": 41
+    },
+    {
+      "item_type": "Health and Hygiene",
+      "item_sub_type": "Sanitizers & First Aid",
+      "avg_sales": 1690.33,
+      "n_rows": 145
+    },
+    {
+      "item_type": "Soft Drinks",
+      "item_sub_type": "Energy & Sports Drinks",
+      "avg_sales": 1742.18,
+      "n_rows": 145
+    },
+    {
+      "item_type": "Others",
+      "item_sub_type": "Pet Supplies",
+      "avg_sales": 1758.83,
+      "n_rows": 60
+    },
+    {
+      "item_type": "Starchy Foods",
+      "item_sub_type": "Corn & Grains",
+      "avg_sales": 1762.14,
+      "n_rows": 33
+    },
+    {
+      "item_type": "Household",
+      "item_sub_type": "Kitchen Supplies",
+      "avg_sales": 1814.31,
+      "n_rows": 184
+    }
+  ]
+}

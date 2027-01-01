@@ -1,0 +1,449 @@
+{% extends "base.html" %}
+{% block header_title %}Item Risk Scoring{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg items-start">
+
+  <!-- Left: intake form -->
+  <section class="xl:col-span-7 flex flex-col gap-space-lg">
+    <form id="predict-form" class="glass p-space-xl rounded-2xl space-y-space-xl">
+
+      <div>
+        <div class="flex items-center gap-space-xs">
+          <span class="w-2 h-2 rounded-full bg-violet"></span>
+          <span class="text-[0.7rem] text-ink-faint uppercase tracking-widest">SKU Ingestion</span>
+        </div>
+        <h2 class="font-display font-semibold text-[1.3rem] text-ink mt-1">Item Attributes &amp; Outlet Profile</h2>
+      </div>
+
+      <!-- Physical & commercial specs -->
+      <div class="space-y-space-md">
+        <h3 class="text-[0.85rem] font-semibold text-ink-dim uppercase tracking-wide flex items-center gap-space-xs">
+          <span class="material-symbols-outlined text-[16px] text-violet">inventory</span>
+          Physical &amp; Commercial Specs
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+          <div class="space-y-space-xxs">
+            <label class="block text-[0.8rem] text-ink-dim" for="item_weight">Item Weight (kg)</label>
+            <input class="w-full h-11 px-space-sm bg-violet/5 border border-line text-ink rounded-lg focus:outline-none focus:border-violet transition-colors" id="item_weight" name="item_weight" step="0.01" type="number" value="12.5" required>
+          </div>
+          <div class="space-y-space-xxs">
+            <label class="block text-[0.8rem] text-ink-dim" for="item_mrp">Maximum Retail Price (₹)</label>
+            <div class="relative flex items-center">
+              <span class="absolute left-3 text-ink-faint font-semibold">₹</span>
+              <input class="w-full h-11 pl-8 pr-space-sm bg-violet/5 border border-line text-ink rounded-lg focus:outline-none focus:border-violet transition-colors" id="item_mrp" name="item_mrp" step="0.01" type="number" value="150.00" required>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+          <div class="space-y-space-xxs">
+            <label class="block text-[0.8rem] text-ink-dim" for="item_type">Item Category</label>
+            <select class="w-full h-11 px-space-sm bg-violet/5 border border-line text-ink rounded-lg focus:outline-none focus:border-violet transition-colors" id="item_type" name="item_type">
+              {% for t in item_types %}<option value="{{ t }}" class="bg-white">{{ t }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="space-y-space-xxs">
+            <label class="block text-[0.8rem] text-ink-dim" for="item_sub_type">Subcategory</label>
+            <select class="w-full h-11 px-space-sm bg-violet/5 border border-line text-ink rounded-lg focus:outline-none focus:border-violet transition-colors" id="item_sub_type" name="item_sub_type">
+              <!-- populated by JS based on selected category -->
+            </select>
+          </div>
+        </div>
+
+        <!-- fat content is no longer shown; the model still gets a value (set from the category) -->
+        <input type="hidden" id="item_fat_content" name="item_fat_content" value="Low Fat">
+      </div>
+
+      <!-- Shelf visibility -->
+      <div class="space-y-space-md pt-space-xs">
+        <div class="flex items-center justify-between">
+          <h3 class="text-[0.85rem] font-semibold text-ink-dim uppercase tracking-wide flex items-center gap-space-xs">
+            <span class="material-symbols-outlined text-[16px] text-violet">visibility</span>
+            Shelf Visibility
+          </h3>
+          <span class="text-[0.85rem] font-semibold grad-text px-space-xs py-0.5 rounded bg-violet/5" id="visibilityValueBadge">0.061</span>
+        </div>
+        <div class="p-space-md rounded-xl bg-violet/5 border border-line space-y-space-sm">
+          <div class="flex justify-between items-center text-[0.72rem] text-ink-faint">
+            <span>Low (0.00)</span><span>Typical (~0.06)</span><span>High (0.30)</span>
+          </div>
+          <!-- The slider moves on a curve (position&sup2; x 0.30) so typical items sit near the middle
+               instead of crowding the Low end. The real value goes in the hidden field. -->
+          <input class="w-full h-2 rounded-full bg-violet/10 appearance-none cursor-pointer accent-violet" id="visibility_slider" max="1" min="0" step="0.001" type="range" value="0.45" aria-label="Shelf visibility">
+          <input type="hidden" id="item_visibility" name="item_visibility" value="0.061">
+        </div>
+      </div>
+
+      <!-- Outlet profile -->
+      <div class="space-y-space-md pt-space-xs">
+        <h3 class="text-[0.85rem] font-semibold text-ink-dim uppercase tracking-wide flex items-center gap-space-xs">
+          <span class="material-symbols-outlined text-[16px] text-violet">storefront</span>
+          Outlet Profile
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+          <div class="space-y-space-xxs">
+            <label class="block text-[0.8rem] text-ink-dim" for="outlet_id">Outlet ID</label>
+            <select class="w-full h-11 px-space-sm bg-violet/5 border border-line text-ink rounded-lg focus:outline-none focus:border-violet transition-colors" id="outlet_id" name="outlet_id">
+              {% for o in outlet_ids %}<option value="{{ o.id }}" data-type="{{ o.type }}" class="bg-white">{{ o.id }} — {{ o.type }}</option>{% endfor %}
+            </select>
+            <input type="hidden" id="outlet_type" name="outlet_type" value="{{ outlet_ids[0].type }}">
+          </div>
+          <div class="space-y-space-xxs">
+            <label class="block text-[0.8rem] text-ink-dim" for="outlet_year">Established Year</label>
+            <input class="w-full h-11 px-space-sm bg-violet/5 border border-line text-ink rounded-lg focus:outline-none focus:border-violet transition-colors" id="outlet_year" name="outlet_year" type="number" value="1999" required>
+          </div>
+        </div>
+
+        <div class="space-y-space-xxs">
+          <label class="block text-[0.8rem] text-ink-dim">Outlet Size</label>
+          <div class="grid grid-cols-3 gap-space-xs">
+            {% for s in outlet_sizes %}
+            <button type="button" data-size="{{ s }}" class="size-btn h-11 rounded-lg text-[0.85rem] font-medium transition-all {{ 'grad-btn text-ink' if loop.index0 == 1 else 'bg-violet/5 border border-line text-ink-dim hover:bg-violet/10' }}">{{ s }}</button>
+            {% endfor %}
+          </div>
+          <input type="hidden" id="outlet_size" name="outlet_size" value="Medium">
+        </div>
+
+        <div class="space-y-space-xxs">
+          <label class="block text-[0.8rem] text-ink-dim">Location Tier</label>
+          <div class="grid grid-cols-3 gap-space-xs">
+            {% for l in outlet_locations %}
+            <button type="button" data-loc="{{ l }}" class="loc-btn h-11 rounded-lg text-[0.85rem] font-medium transition-all {{ 'grad-btn text-ink' if loop.index0 == 0 else 'bg-violet/5 border border-line text-ink-dim hover:bg-violet/10' }}">{{ l }}</button>
+            {% endfor %}
+          </div>
+          <input type="hidden" id="outlet_location" name="outlet_location" value="{{ outlet_locations[0] }}">
+        </div>
+      </div>
+
+      <div class="pt-space-md flex items-center justify-end">
+        <button type="submit" id="score-btn" {% if not model_ready %}disabled{% endif %}
+          class="px-space-xl py-3 rounded-xl grad-btn text-ink font-semibold text-[0.95rem] shadow-lg shadow-violet-900/30 flex items-center justify-center gap-space-xs transition-all disabled:opacity-40 disabled:cursor-not-allowed">
+          <span class="material-symbols-outlined text-[20px]">bolt</span><span>Score This Item</span>
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Right: risk verdict -->
+  <section class="xl:col-span-5 flex flex-col gap-space-lg">
+    <div class="glass p-space-xl rounded-2xl space-y-space-lg">
+
+      <div class="flex items-center gap-space-xs">
+        <span class="w-2 h-2 rounded-full bg-violet"></span>
+        <span class="text-[0.7rem] text-ink-faint uppercase tracking-widest">Live Risk Score</span>
+      </div>
+
+      <!-- Radial gauge -->
+      <div class="flex flex-col items-center py-space-sm">
+        <div class="relative w-44 h-44">
+          <svg viewBox="0 0 160 160" class="w-44 h-44 -rotate-90">
+            <defs>
+              <linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#059669"/>
+                <stop offset="55%" stop-color="#fbbf24"/>
+                <stop offset="100%" stop-color="#e11d48"/>
+              </linearGradient>
+            </defs>
+            <circle cx="80" cy="80" r="70" fill="none" stroke="rgba(121,13,22,0.15)" stroke-width="14"/>
+            <circle id="gauge-arc" cx="80" cy="80" r="70" fill="none" stroke="url(#gaugeGrad)" stroke-width="14"
+                    stroke-linecap="round" stroke-dasharray="439.8" stroke-dashoffset="439.8"
+                    style="transition: stroke-dashoffset 0.6s ease;"/>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <span class="font-display font-bold text-[2rem] text-ink" id="prob-value">—</span>
+            <span class="text-[0.7rem] text-ink-faint uppercase tracking-wide">Risk Probability</span>
+          </div>
+        </div>
+        <span class="mt-space-sm px-space-md py-1.5 rounded-full text-[0.85rem] font-semibold" id="tier-pill" style="background:rgba(121,13,22,0.10); color:#790D16">Awaiting input</span>
+      </div>
+
+      <div class="p-space-md rounded-xl flex items-start gap-space-sm border" id="verdict-banner" style="background:rgba(121,13,22,0.05); border-color:rgba(121,13,22,0.18)">
+        <span class="material-symbols-outlined text-[22px] shrink-0 mt-0.5" id="verdict-icon" style="color:#8a6f5e">help</span>
+        <div class="flex-1 min-w-0">
+          <h4 class="text-[0.95rem] font-semibold text-ink" id="verdict-title">Awaiting input</h4>
+          <p class="text-[0.82rem] text-ink-dim mt-0.5" id="verdict-detail">Fill in the form and click "Score This Item" to see a risk estimate.</p>
+          <button type="button" id="reorder-now-btn" class="hidden mt-space-sm px-space-md py-1.5 rounded-lg grad-btn text-[0.82rem] font-semibold items-center gap-space-xs">
+            <span class="material-symbols-outlined text-[18px]">add_shopping_cart</span><span>Reorder this item</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-space-sm pt-space-xs" id="signals-section">
+        <span class="text-[0.7rem] text-ink-faint uppercase tracking-widest block" id="signals-label">Top model signals (global feature importance)</span>
+        <div class="flex flex-wrap gap-space-xs" id="global-signals">
+          {% for f in top_features %}
+          <span class="px-space-sm py-1.5 rounded-full bg-violet/5 border border-line text-[0.78rem] text-ink-dim">
+            {{ f.feature }} <strong class="text-ink">{{ f.pct }}%</strong>
+          </span>
+          {% endfor %}
+        </div>
+        <div class="hidden" id="waterfall-header"></div>
+        <div class="hidden space-y-space-xs" id="explanation-list"></div>
+        <p class="text-[0.75rem] text-ink-faint pt-1" id="signals-caption">
+          These are the model's overall most-relied-on fields — score an item to see what
+          specifically drove <em>its</em> result.
+        </p>
+      </div>
+
+      <p class="text-[0.82rem] text-ink-dim pt-space-sm border-t border-line">
+        This score is a proxy for stock-out risk, learned from sales velocity relative to shelf
+        visibility — the source dataset has no direct inventory signal. See the project README for methodology.
+      </p>
+    </div>
+  </section>
+</div>
+
+<script>
+// --- server-provided real lookups (no invented numbers) ---
+const SUBTYPES_BY_TYPE = {{ subtypes_by_type | tojson }};
+const FAT_BY_TYPE = {{ fat_by_type | tojson }};
+const FAT_BY_SUBTYPE = {{ fat_by_subtype | tojson }};
+const VISIBILITY_BY_TYPE = {{ visibility_by_type | tojson }};
+const VISIBILITY_BY_SUBTYPE = {{ visibility_by_subtype | tojson }};
+
+if (Object.keys(SUBTYPES_BY_TYPE).length === 0) {
+  console.warn('SUBTYPES_BY_TYPE is empty — models/subtypes_by_type.json is missing. Retrain: python src/train_model.py data/bigmart.csv');
+}
+
+// --- shelf visibility slider: position (0-1) -> value = 0.30 * position^2 ---
+const VIS_MAX = 0.3;
+const visSlider = document.getElementById('visibility_slider');
+const visHidden = document.getElementById('item_visibility');
+const visBadge = document.getElementById('visibilityValueBadge');
+function setVisibility(value) {
+  const v = Math.min(Math.max(parseFloat(value) || 0, 0), VIS_MAX);
+  visHidden.value = v.toFixed(3);
+  visBadge.textContent = v.toFixed(3);
+  visSlider.value = Math.sqrt(v / VIS_MAX).toFixed(3);
+}
+visSlider.addEventListener('input', () => {
+  const v = VIS_MAX * Math.pow(parseFloat(visSlider.value), 2);
+  visHidden.value = v.toFixed(3);
+  visBadge.textContent = v.toFixed(3);
+});
+
+// --- outlet type derived from real BigMart outlet_id -> outlet_type mapping ---
+document.getElementById('outlet_id').addEventListener('change', function () {
+  const opt = this.options[this.selectedIndex];
+  document.getElementById('outlet_type').value = opt.dataset.type;
+});
+
+// start with the outlet saved on the Profile page (if any)
+(() => {
+  const mine = SSProfiles.active().outlet;
+  const sel = document.getElementById('outlet_id');
+  if (mine && [...sel.options].some(op => op.value === mine)) {
+    sel.value = mine;
+    sel.dispatchEvent(new Event('change'));
+  }
+})();
+
+// --- fat content: hidden field only, filled from the category/subcategory ---
+function setFatButton(value) {
+  document.getElementById('item_fat_content').value = value;
+}
+
+// apply subtype-level fat/visibility defaults (falling back to
+// category-level defaults if the subtype isn't in the lookup) ---
+function populateSubtypes() {
+  const category = document.getElementById('item_type').value;
+  const subSelect = document.getElementById('item_sub_type');
+  const subtypes = SUBTYPES_BY_TYPE[category] || [];
+
+  subSelect.innerHTML = subtypes.map(s => `<option value="${s}" class="bg-white">${s}</option>`).join('');
+  applySubtypeDefaults();
+}
+
+function applySubtypeDefaults() {
+  const category = document.getElementById('item_type').value;
+  const subtype = document.getElementById('item_sub_type').value;
+
+  const learnedFat = FAT_BY_SUBTYPE[subtype] || FAT_BY_TYPE[category];
+  if (learnedFat) setFatButton(learnedFat);
+
+  const learnedVisibility = VISIBILITY_BY_SUBTYPE[subtype] !== undefined
+    ? VISIBILITY_BY_SUBTYPE[subtype] : VISIBILITY_BY_TYPE[category];
+  if (learnedVisibility !== undefined) {
+    setVisibility(learnedVisibility);
+  }
+}
+
+document.getElementById('item_type').addEventListener('change', populateSubtypes);
+document.getElementById('item_sub_type').addEventListener('change', applySubtypeDefaults);
+populateSubtypes(); // run once on load
+
+// --- outlet size toggle ---
+document.querySelectorAll('.size-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.size-btn').forEach(b => b.className = 'size-btn h-11 rounded-lg text-[0.85rem] font-medium transition-all bg-violet/5 border border-line text-ink-dim hover:bg-violet/10');
+    btn.className = 'size-btn h-11 rounded-lg text-[0.85rem] font-medium transition-all grad-btn text-ink';
+    document.getElementById('outlet_size').value = btn.dataset.size;
+  });
+});
+
+// --- location tier toggle ---
+document.querySelectorAll('.loc-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.loc-btn').forEach(b => b.className = 'loc-btn h-11 rounded-lg text-[0.85rem] font-medium transition-all bg-violet/5 border border-line text-ink-dim hover:bg-violet/10');
+    btn.className = 'loc-btn h-11 rounded-lg text-[0.85rem] font-medium transition-all grad-btn text-ink';
+    document.getElementById('outlet_location').value = btn.dataset.loc;
+  });
+});
+
+// --- submit: real prediction, drives the radial gauge ---
+const GAUGE_CIRC = 439.8; // 2 * PI * 70
+
+document.getElementById('predict-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('score-btn');
+  btn.disabled = true;
+
+  const formData = new FormData(e.target);
+  try {
+    const res = await fetch('/predict', { method: 'POST', body: formData });
+    const data = await res.json();
+
+    const banner = document.getElementById('verdict-banner');
+    const icon = document.getElementById('verdict-icon');
+    const title = document.getElementById('verdict-title');
+    const detail = document.getElementById('verdict-detail');
+    const probValue = document.getElementById('prob-value');
+    const tierPill = document.getElementById('tier-pill');
+    const arc = document.getElementById('gauge-arc');
+
+    if (data.error) {
+      title.textContent = 'Error';
+      detail.textContent = data.error;
+      probValue.textContent = '—';
+      tierPill.textContent = 'Error';
+      return;
+    }
+
+    const reorderBtn = document.getElementById('reorder-now-btn');
+    reorderBtn.classList.add('hidden'); reorderBtn.classList.remove('inline-flex');
+
+    const pct = (data.probability * 100).toFixed(1);
+    probValue.textContent = pct + '%';
+    arc.setAttribute('stroke-dashoffset', GAUGE_CIRC - (GAUGE_CIRC * data.probability));
+
+    if (data.stockout_risk === 1) {
+      banner.style.background = 'var(--danger-bg)';
+      banner.style.borderColor = 'rgba(225,29,72,0.3)';
+      icon.style.color = '#e11d48';
+      icon.textContent = 'crisis_alert';
+      title.textContent = 'High Stock-Out Risk';
+      detail.textContent = "This item's sales-to-visibility ratio falls in the high-risk band for its outlet type.";
+      tierPill.textContent = data.probability >= 0.75 ? 'Critical' : 'Elevated';
+      tierPill.style.background = 'rgba(225,29,72,0.15)';
+      tierPill.style.color = '#e11d48';
+
+      const itemType = document.getElementById('item_type').value;
+      const subType = document.getElementById('item_sub_type').value;
+      const outletId = document.getElementById('outlet_id').value;
+      const alertId = ShelfWatchAlerts.add({
+        label: `${subType} (${itemType}) @ ${outletId}`,
+        probability: pct,
+        reorder: data.reorder || null,
+      });
+      const rb = document.getElementById('reorder-now-btn');
+      rb.classList.remove('hidden'); rb.classList.add('inline-flex');
+      rb.onclick = () => ShelfWatchAlerts.openReorder(alertId);
+      // Auto-open the reorder window right after a high-risk result, once the
+      // gauge has had a moment to animate.
+      setTimeout(() => ShelfWatchAlerts.openReorder(alertId), 900);
+    } else {
+      banner.style.background = 'var(--success-bg)';
+      banner.style.borderColor = 'rgba(5,150,105,0.3)';
+      icon.style.color = '#059669';
+      icon.textContent = 'check_circle';
+      title.textContent = 'Low Stock-Out Risk';
+      detail.textContent = "This item's sales-to-visibility ratio is within the typical range for its outlet type.";
+      tierPill.textContent = 'Low';
+      tierPill.style.background = 'rgba(5,150,105,0.15)';
+      tierPill.style.color = '#059669';
+    }
+
+    // --- render the real per-item explanation (SHAP), replacing the
+    // generic global-importance chips, with a richer visual treatment ---
+    if (data.explanation && data.explanation.length) {
+      document.getElementById('global-signals').classList.add('hidden');
+      document.getElementById('signals-label').textContent = "Why this score? (this item's actual drivers)";
+      document.getElementById('signals-caption').textContent =
+        "Computed with SHAP directly from this item's inputs — not a global average.";
+
+      const FEATURE_ICONS = {
+        'Shelf visibility': 'visibility', 'Price (MRP)': 'payments', 'Item category': 'category',
+        'Item subcategory': 'sell', 'Item weight': 'scale', 'Fat content': 'spa',
+        'Outlet': 'storefront', 'Outlet size': 'straighten', 'Outlet location tier': 'location_on',
+        'Outlet type': 'store', 'Outlet age': 'schedule',
+      };
+
+      // --- waterfall header: baseline -> final probability ---
+      const basePct = (data.baseline_probability * 100).toFixed(0);
+      const finalPct = (data.probability * 100).toFixed(1);
+      const finalColor = data.stockout_risk === 1 ? '#e11d48' : '#059669';
+      const waterfall = document.getElementById('waterfall-header');
+      waterfall.classList.remove('hidden');
+      waterfall.innerHTML = `
+        <div class="flex items-center gap-space-sm p-space-sm rounded-xl bg-violet/5 border border-line mb-space-xs">
+          <div class="text-center">
+            <div class="text-[1.1rem] font-display font-bold text-ink-dim">${basePct}%</div>
+            <div class="text-[0.65rem] text-ink-faint uppercase">Baseline</div>
+          </div>
+          <span class="material-symbols-outlined text-ink-faint">arrow_right_alt</span>
+          <div class="flex-1 flex flex-wrap gap-1">
+            ${data.explanation.slice(0, 3).map(e => `
+              <span class="text-[0.7rem] px-1.5 py-0.5 rounded" style="background:${e.direction === 'increases' ? 'rgba(225,29,72,0.15)' : 'rgba(5,150,105,0.15)'}; color:${e.direction === 'increases' ? '#e11d48' : '#059669'}">
+                ${e.direction === 'increases' ? '+' : '\u2212'}${Math.abs(e.impact).toFixed(2)}
+              </span>`).join('')}
+          </div>
+          <span class="material-symbols-outlined text-ink-faint">arrow_right_alt</span>
+          <div class="text-center">
+            <div class="text-[1.1rem] font-display font-bold" style="color:${finalColor}">${finalPct}%</div>
+            <div class="text-[0.65rem] text-ink-faint uppercase">This item</div>
+          </div>
+        </div>`;
+
+      const maxImpact = Math.max(...data.explanation.map(e => Math.abs(e.impact)));
+      const list = document.getElementById('explanation-list');
+      list.classList.remove('hidden');
+      list.innerHTML = data.explanation.map((e, i) => {
+        const widthPct = maxImpact > 0 ? Math.abs(e.impact) / maxImpact * 100 : 0;
+        const color = e.direction === 'increases' ? '#e11d48' : '#059669';
+        const bg = e.direction === 'increases' ? 'rgba(225,29,72,0.12)' : 'rgba(5,150,105,0.12)';
+        const sign = e.direction === 'increases' ? '+' : '\u2212';
+        const arrowIcon = e.direction === 'increases' ? 'trending_up' : 'trending_down';
+        const icon = FEATURE_ICONS[e.feature] || 'analytics';
+        return `
+          <div class="flex items-center gap-space-sm p-space-xs rounded-lg hover:bg-violet/5 transition-all opacity-0"
+               style="animation: fadeInUp 0.35s ease forwards; animation-delay: ${i * 70}ms">
+            <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="background:${bg}">
+              <span class="material-symbols-outlined text-[16px]" style="color:${color}">${icon}</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex justify-between items-baseline">
+                <span class="text-[0.82rem] text-ink truncate">${e.feature}</span>
+                <span class="text-[0.8rem] font-semibold flex items-center gap-0.5" style="color:${color}">
+                  <span class="material-symbols-outlined text-[14px]">${arrowIcon}</span>${sign}${Math.abs(e.impact).toFixed(3)}
+                </span>
+              </div>
+              <div class="flex items-center gap-space-xs mt-0.5">
+                <span class="text-[0.7rem] text-ink-faint">${e.value}</span>
+                <div class="flex-1 h-1.5 rounded-full bg-violet/10 overflow-hidden">
+                  <div class="h-full rounded-full" style="width:${widthPct}%; background:${color}"></div>
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+  } catch (err) {
+    document.getElementById('verdict-title').textContent = 'Request failed';
+    document.getElementById('verdict-detail').textContent = String(err);
+  } finally {
+    btn.disabled = false;
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,492 @@
+{
+  "generated_from": "full dataset (in-sample scoring, not held-out test predictions)",
+  "n_total": 10000,
+  "n_shown": 60,
+  "tier_counts": {
+    "High": 2157,
+    "Medium": 1301,
+    "Low": 6542
+  },
+  "top_items": [
+    {
+      "item_id": "FDF11",
+      "item_type": "Starchy Foods",
+      "item_sub_type": "Rice & Oats",
+      "outlet_id": "OUT018",
+      "probability": 0.9815,
+      "tier": "High"
+    },
+    {
+      "item_id": "FDF11",
+      "item_type": "Starchy Foods",
+      "item_sub_type": "Rice & Oats",
+      "outlet_id": "OUT018",
+      "probability": 0.9775,
+      "tier": "High"
+    },
+    {
+      "item_id": "FDT59",
+      "item_type": "Breads",
+      "item_sub_type": "White & Brown Bread",
+      "outlet_id": "OUT049",
+      "probability": 0.9748,
+      "tier": "High"
+    },
+    {
+      "item_id": "FDF11",
+      "item_type": "Starchy Foods",
+      "item_sub_type": "Rice & Oats",
+      "outlet_id": "OUT045",
+      "probability": 0.9744,
+      "tier": "High"
+    },
+    {
+      "item_id": "FDB23",
+      "item_type": "Starchy Foods",
+      "item_sub_type": "Potatoes & Tuber",
+      "outlet_id": "OUT045",
+      "probability": 0.9744,
+      "tier": "High"
+    },
+    {
+      "item_id": "FDT59",
+      "item_type": "Breads",
+      "item_sub_type": "White & Brown Bread",
+      "outlet_id": "OUT049",
+      "probability": 0.974,
+      "tier": "High"
+    },
+    {
+      "item_id": "NCQ53",
+      "item_type": "Health and Hygiene",
+      "item_sub_type": "Soaps & Body Wash",
+      "outlet_id": "OUT045",
+      "probability": 0.9739,
+      "tier": "High"
+    },
+    {
+      "item_id": "NCQ53",
+      "item_type": "Health and Hygiene",
+      "item_sub_type": "Soaps & Body Wash",
+      "outlet_id": "OUT045",
+      "probability": 0.9738,
+      "tier": "High"
+    },
+    {
+      "item_id": "NCQ53",
+      "item_type": "Health and Hygiene",
+      "item_sub_type": "Soaps & Body Wash",
+      "outlet_id": "OUT045",
+      "probability": 0.9736,
+      "tier": "High"
+    },
+    {
+      "item_id": "FDT59",
+      "item_type": "Breads",
+      "item_sub_type": "White & Brown Bread",
+      "outlet_id": "OUT049",
+      "probability": 0.9734,
+      "tier": "High"
+    },
+    {
+      "item_id": "NCN19",
+      "item_type": "Others",
+      "item_sub_type": "Miscellaneous Goods",
+      "outlet_id": "OUT017",
+      "probability": 0.9734,
+      "tier": "High"
+    },
+    {
+      "item_id": "FDB23",
+      "item_type": "Starchy Foods",
+      "item_sub_type": "Potatoes & Tuber",
+      "outlet_id": "OUT045",
+      "probability": 0.9732,
+      "tier": "High"
+    },
+    {
+      "item_id": "NCS54",
+      "item_type": "Household",
+      "item_sub_type": "Air Fresheners",
+      "outlet_id": "OUT018",
+      "probability": 0.9732,
+      "tier": "High"
+    },
+    {
+      "item_id": "NCN19",
+      "item_type": "Others",
+      "item_sub_type": "Miscellaneous Goods",
+      "outlet_id": "OUT017",
+      "probability": 0.9731,
+      "tier": "High"
+    },
+    {
+      "item_id": "FDF11",
+      "item_type": "Starchy Foods",
+      "item_sub_type": "Rice & Oats",
+      "outlet_id": "OUT035",
+      "probability": 0.9725,
+      "tier": "High"
+    },
+    {
+      "item_id": "NCL19",
+      "item_type": "Others",
+      "item_sub_type": "Stationery & Office",
+      "outlet_id": "OUT013",
+      "probability": 0.9722,
+      "tier": "High"
+    },
+    {
+      "item_id": "NCN19",
+      "item_type": "Others",
+      "item_sub_type": "Miscellaneous Goods",
+      "outlet_id": "OUT013",
+      "probability": 0.9719,
+      "tier": "High"
+    },
+    {
+      "item_id": "FDO46",
+      "item_type": "Snack Foods",
+      "item_sub_type": "Nuts & Dry Fruits",
+      "outlet_id": "OUT013",
+      "probability": 0.9716,
+      "tier": "High"
+    },
+    {
+      "item_id": "NCD31",
+      "item_type": "Household",
+      "item_sub_type": "Air Fresheners",
+      "outlet_id": "OUT017",
+      "probability": 0.9716,
+      "tier": "High"
+    },
+    {
+      "item_id": "NCW41",
+      "item_type": "Health and Hygiene",
+      "item_sub_type": "Skin & Face Care",
+      "outlet_id": "OUT045",
+      "probability": 0.9713,
+      "tier": "High"
+    },
+    {
+      "item_id": "FDK46",
+      "item_type": "Snack Foods",
+      "item_sub_type": "Chocolates & Candy",
+      "outlet_id": "OUT045",
+      "probability": 0.749,
+      "tier": "Medium"
+    },
+    {
+      "item_id": "FDY27",
+      "item_type": "Dairy",
+      "item_sub_type": "Paneer & Cottage Cheese",
+      "outlet_id": "OUT045",
+      "probability": 0.7488,
+      "tier": "Medium"
+    },
+    {
+      "item_id": "FDG60",
+      "item_type": "Baking Goods",
+      "item_sub_type": "Baking Chips & Sprinkles",
+      "outlet_id": "OUT046",
+      "probability": 0.7486,
+      "tier": "Medium"
+    },
+    {
+      "item_id": "NCQ06",
+      "item_type": "Household",
+      "item_sub_type": "Air Fresheners",
+      "outlet_id": "OUT027",
+      "probability": 0.7486,
+      "tier": "Medium"
+    },
+    {
+      "item_id": "FDT37",
+      "item_type": "Canned",
+      "item_sub_type": "Canned Vegetables & Beans",
+      "outlet_id": "OUT045",
+      "probability": 0.7486,
+      "tier": "Medium"
+    },
+    {
+      "item_id": "FDB45",
+      "item_type": "Fruits and Vegetables",
+      "item_sub_type": "Exotic Produce",
+      "outlet_id": "OUT046",
+      "probability": 0.748,
+      "tier": "Medium"
+    },
+    {
+      "item_id": "FDY52",
+      "item_type": "Frozen Foods",
+      "item_sub_type": "Frozen Desserts & Ice Cream",
+      "outlet_id": "OUT019",
+      "probability": 0.748,
+      "tier": "Medium"
+    },
+    {
+      "item_id": "FDE45",
+      "item_type": "Fruits and Vegetables",
+      "item_sub_type": "Leafy Greens",
+      "outlet_id": "OUT018",
+      "probability": 0.7478,
+      "tier": "Medium"
+    },
+    {
+      "item_id": "NCZ30",
+      "item_type": "Household",
+      "item_sub_type": "Pest Control",
+      "outlet_id": "OUT035",
+      "probability": 0.7476,
+      "tier": "Medium"
+    },
+    {
+      "item_id": "FDK46",
+      "item_type": "Snack Foods",
+      "item_sub_type": "Chocolates & Candy",
+      "outlet_id": "OUT045",
+      "probability": 0.7474,
+      "tier": "Medium"
+    },
+    {
+      "item_id": "FDH20",
+      "item_type": "Fruits and Vegetables",
+      "item_sub_type": "Root Vegetables",
+      "outlet_id": "OUT013",
+      "probability": 0.7473,
+      "tier": "Medium"
+    },
+    {
+      "item_id": "FDI26",
+      "item_type": "Canned",
+      "item_sub_type": "Canned Fish",
+      "outlet_id": "OUT017",
+      "probability": 0.7472,
+      "tier": "Medium"
+    },
+    {
+      "item_id": "FDH19",
+      "item_type": "Meat",
+      "item_sub_type": "Chicken & Poultry",
+      "outlet_id": "OUT035",
+      "probability": 0.747,
+      "tier": "Medium"
+    },
+    {
+      "item_id": "FDU32",
+      "item_type": "Fruits and Vegetables",
+      "item_sub_type": "Exotic Produce",
+      "outlet_id": "OUT019",
+      "probability": 0.7469,
+      "tier": "Medium"
+    },
+    {
+      "item_id": "FDI20",
+      "item_type": "Fruits and Vegetables",
+      "item_sub_type": "Exotic Produce",
+      "outlet_id": "OUT045",
+      "probability": 0.7468,
+      "tier": "Medium"
+    },
+    {
+      "item_id": "NCV41",
+      "item_type": "Health and Hygiene",
+      "item_sub_type": "Hair Care",
+      "outlet_id": "OUT018",
+      "probability": 0.7462,
+      "tier": "Medium"
+    },
+    {
+      "item_id": "FDQ25",
+      "item_type": "Canned",
+      "item_sub_type": "Canned Soups & Purees",
+      "outlet_id": "OUT049",
+      "probability": 0.7459,
+      "tier": "Medium"
+    },
+    {
+      "item_id": "FDF20",
+      "item_type": "Fruits and Vegetables",
+      "item_sub_type": "Fresh Vegetables",
+      "outlet_id": "OUT045",
+      "probability": 0.7456,
+      "tier": "Medium"
+    },
+    {
+      "item_id": "FDG46",
+      "item_type": "Snack Foods",
+      "item_sub_type": "Potato Chips & Crisps",
+      "outlet_id": "OUT045",
+      "probability": 0.7455,
+      "tier": "Medium"
+    },
+    {
+      "item_id": "DRF27",
+      "item_type": "Dairy",
+      "item_sub_type": "Cheese",
+      "outlet_id": "OUT013",
+      "probability": 0.7455,
+      "tier": "Medium"
+    },
+    {
+      "item_id": "NCG07",
+      "item_type": "Household",
+      "item_sub_type": "Pest Control",
+      "outlet_id": "OUT013",
+      "probability": 0.3994,
+      "tier": "Low"
+    },
+    {
+      "item_id": "DRC36",
+      "item_type": "Soft Drinks",
+      "item_sub_type": "Energy & Sports Drinks",
+      "outlet_id": "OUT035",
+      "probability": 0.3992,
+      "tier": "Low"
+    },
+    {
+      "item_id": "FDS31",
+      "item_type": "Fruits and Vegetables",
+      "item_sub_type": "Fresh Vegetables",
+      "outlet_id": "OUT049",
+      "probability": 0.3986,
+      "tier": "Low"
+    },
+    {
+      "item_id": "FDS50",
+      "item_type": "Dairy",
+      "item_sub_type": "Butter & Ghee",
+      "outlet_id": "OUT017",
+      "probability": 0.3979,
+      "tier": "Low"
+    },
+    {
+      "item_id": "NCP50",
+      "item_type": "Others",
+      "item_sub_type": "Miscellaneous Goods",
+      "outlet_id": "OUT013",
+      "probability": 0.3978,
+      "tier": "Low"
+    },
+    {
+      "item_id": "FDL58",
+      "item_type": "Snack Foods",
+      "item_sub_type": "Nuts & Dry Fruits",
+      "outlet_id": "OUT017",
+      "probability": 0.3977,
+      "tier": "Low"
+    },
+    {
+      "item_id": "NCR05",
+      "item_type": "Health and Hygiene",
+      "item_sub_type": "Skin & Face Care",
+      "outlet_id": "OUT018",
+      "probability": 0.3976,
+      "tier": "Low"
+    },
+    {
+      "item_id": "NCG07",
+      "item_type": "Household",
+      "item_sub_type": "Pest Control",
+      "outlet_id": "OUT013",
+      "probability": 0.3974,
+      "tier": "Low"
+    },
+    {
+      "item_id": "DRJ47",
+      "item_type": "Hard Drinks",
+      "item_sub_type": "Rums & Liqueurs",
+      "outlet_id": "OUT046",
+      "probability": 0.3974,
+      "tier": "Low"
+    },
+    {
+      "item_id": "NCW06",
+      "item_type": "Household",
+      "item_sub_type": "Pest Control",
+      "outlet_id": "OUT017",
+      "probability": 0.3973,
+      "tier": "Low"
+    },
+    {
+      "item_id": "NCI54",
+      "item_type": "Household",
+      "item_sub_type": "Air Fresheners",
+      "outlet_id": "OUT035",
+      "probability": 0.3967,
+      "tier": "Low"
+    },
+    {
+      "item_id": "FDR08",
+      "item_type": "Fruits and Vegetables",
+      "item_sub_type": "Exotic Produce",
+      "outlet_id": "OUT046",
+      "probability": 0.3966,
+      "tier": "Low"
+    },
+    {
+      "item_id": "FDN28",
+      "item_type": "Frozen Foods",
+      "item_sub_type": "Frozen Desserts & Ice Cream",
+      "outlet_id": "OUT035",
+      "probability": 0.396,
+      "tier": "Low"
+    },
+    {
+      "item_id": "NCT18",
+      "item_type": "Household",
+      "item_sub_type": "Pest Control",
+      "outlet_id": "OUT035",
+      "probability": 0.3959,
+      "tier": "Low"
+    },
+    {
+      "item_id": "FDM28",
+      "item_type": "Frozen Foods",
+      "item_sub_type": "Frozen Peas & Veggies",
+      "outlet_id": "OUT013",
+      "probability": 0.3959,
+      "tier": "Low"
+    },
+    {
+      "item_id": "FDF32",
+      "item_type": "Fruits and Vegetables",
+      "item_sub_type": "Exotic Produce",
+      "outlet_id": "OUT010",
+      "probability": 0.3959,
+      "tier": "Low"
+    },
+    {
+      "item_id": "FDS32",
+      "item_type": "Fruits and Vegetables",
+      "item_sub_type": "Leafy Greens",
+      "outlet_id": "OUT017",
+      "probability": 0.3958,
+      "tier": "Low"
+    },
+    {
+      "item_id": "DRF15",
+      "item_type": "Dairy",
+      "item_sub_type": "Butter & Ghee",
+      "outlet_id": "OUT019",
+      "probability": 0.3958,
+      "tier": "Low"
+    },
+    {
+      "item_id": "FDR26",
+      "item_type": "Dairy",
+      "item_sub_type": "Milk",
+      "outlet_id": "OUT010",
+      "probability": 0.3956,
+      "tier": "Low"
+    },
+    {
+      "item_id": "FDR26",
+      "item_type": "Dairy",
+      "item_sub_type": "Milk",
+      "outlet_id": "OUT045",
+      "probability": 0.3955,
+      "tier": "Low"
+    }
+  ]
+}

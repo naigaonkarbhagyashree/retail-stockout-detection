@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block header_title %}Reports{% endblock %}
+
+{% block content %}
+<div class="space-y-space-lg max-w-5xl">
+
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+    <div>
+      <h2 class="font-display font-bold text-[1.6rem] text-ink">StockSense AI Report</h2>
+      <p class="text-[0.82rem] text-ink-dim">Generated on {{ report.generated }}</p>
+    </div>
+    <div class="flex items-center gap-space-sm no-print">
+      <button type="button" onclick="window.print()" class="px-space-md py-2 rounded-lg grad-btn text-[0.85rem] font-semibold flex items-center gap-space-xs">
+        <span class="material-symbols-outlined text-[18px]">print</span>Print / Save as PDF
+      </button>
+    </div>
+  </div>
+
+  <!-- 1. Model report -->
+  <section class="glass p-space-xl rounded-2xl space-y-space-md">
+    <h3 class="font-display font-semibold text-[1.2rem] text-ink">1. Model report</h3>
+    {% if report.model %}
+    {% set m = report.model.metrics %}
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-space-md">
+      <div class="p-space-md rounded-xl border border-line bg-violet/5"><span class="text-[0.7rem] text-ink-faint uppercase tracking-wider block">Accuracy</span><span class="font-display text-[1.5rem] font-bold grad-text">{{ '%.1f'|format(m.accuracy * 100) }}%</span></div>
+      <div class="p-space-md rounded-xl border border-line bg-violet/5"><span class="text-[0.7rem] text-ink-faint uppercase tracking-wider block">ROC-AUC</span><span class="font-display text-[1.5rem] font-bold grad-text">{{ '%.2f'|format(m.roc_auc) }}</span></div>
+      <div class="p-space-md rounded-xl border border-line bg-violet/5"><span class="text-[0.7rem] text-ink-faint uppercase tracking-wider block">High-risk precision</span><span class="font-display text-[1.5rem] font-bold grad-text">{{ '%.1f'|format(m.high_risk_precision * 100) }}%</span></div>
+      <div class="p-space-md rounded-xl border border-line bg-violet/5"><span class="text-[0.7rem] text-ink-faint uppercase tracking-wider block">High-risk recall</span><span class="font-display text-[1.5rem] font-bold grad-text">{{ '%.1f'|format(m.high_risk_recall * 100) }}%</span></div>
+    </div>
+    <p class="text-[0.8rem] text-ink-dim">Precision: of the items the model flags as High Risk, this share really are. Recall: of all High Risk items, this share the model catches.</p>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-[0.85rem]">
+        <tbody>
+          <tr class="border-b border-line/60"><td class="py-2 pr-space-md text-ink-faint w-48">Algorithm</td><td class="py-2 text-ink">Random Forest classifier (300 trees, balanced class weights)</td></tr>
+          <tr class="border-b border-line/60"><td class="py-2 pr-space-md text-ink-faint">Training data</td><td class="py-2 text-ink">{{ m.n_train|num }} rows for training, {{ m.n_test|num }} rows held out for testing (80/20 split)</td></tr>
+          <tr class="border-b border-line/60"><td class="py-2 pr-space-md text-ink-faint">Test set</td><td class="py-2 text-ink">{{ m.high_risk_count_test|num }} High Risk and {{ m.low_risk_count_test|num }} Low Risk items</td></tr>
+          {% if report.model.n_features %}<tr class="border-b border-line/60"><td class="py-2 pr-space-md text-ink-faint">Input features</td><td class="py-2 text-ink">{{ report.model.n_features }}</td></tr>{% endif %}
+          <tr><td class="py-2 pr-space-md text-ink-faint align-top">Target ("High Risk")</td><td class="py-2 text-ink">Top 25% of the sales &divide; shelf-visibility ratio within each outlet type. The dataset has no real stock-out column, so this is a label built from the data, and the scores above show how well the model reproduces it.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    {% if report.model.top_features %}
+    <div class="space-y-space-xs pt-space-xs">
+      <h4 class="text-[0.95rem] font-semibold text-ink">What drives the prediction (top 5)</h4>
+      {% for f in report.model.top_features %}
+      <div class="flex items-center gap-space-sm">
+        <span class="w-40 text-[0.82rem] text-ink truncate">{{ f.feature.replace('_', ' ') }}</span>
+        <div class="flex-1 h-2 rounded-full bg-violet/10 overflow-hidden"><div class="h-full rounded-full" style="width:{{ f.pct }}%; background:#790D16"></div></div>
+        <span class="w-12 text-right text-[0.82rem] font-semibold text-ink">{{ f.pct }}%</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% else %}
+    <p class="text-[0.9rem] text-ink-dim">The model has not been trained yet. Run <code>python src/train_model.py</code> first.</p>
+    {% endif %}
+  </section>
+
+  <!-- 2. Sales report -->
+  <section class="glass p-space-xl rounded-2xl space-y-space-md print-break">
+    <h3 class="font-display font-semibold text-[1.2rem] text-ink">2. Sales report</h3>
+    {% if report.sales %}
+    {% set s = report.sales %}
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-space-md">
+      <div class="p-space-md rounded-xl border border-line bg-violet/5"><span class="text-[0.7rem] text-ink-faint uppercase tracking-wider block">Total sales</span><span class="font-display text-[1.3rem] font-bold grad-text">{{ s.total|inr }}</span></div>
+      <div class="p-space-md rounded-xl border border-line bg-violet/5"><span class="text-[0.7rem] text-ink-faint uppercase tracking-wider block">Est. units sold</span><span class="font-display text-[1.3rem] font-bold grad-text">{{ s.units|num }}</span></div>
+      <div class="p-space-md rounded-xl border border-line bg-violet/5"><span class="text-[0.7rem] text-ink-faint uppercase tracking-wider block">Items</span><span class="font-display text-[1.3rem] font-bold grad-text">{{ s['items']|num }}</span></div>
+      <div class="p-space-md rounded-xl border border-line bg-violet/5"><span class="text-[0.7rem] text-ink-faint uppercase tracking-wider block">Outlets</span><span class="font-display text-[1.3rem] font-bold grad-text">{{ s.outlets }}</span></div>
+    </div>
+
+    <h4 class="text-[0.95rem] font-semibold text-ink pt-space-xs">Sales by outlet type</h4>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-[0.85rem]">
+        <thead><tr class="text-[0.7rem] text-ink-faint uppercase tracking-wider border-b border-line">
+          <th class="py-2 pr-space-md font-medium">Outlet type</th><th class="py-2 pr-space-md font-medium text-right">Outlets</th><th class="py-2 pr-space-md font-medium text-right">Sales</th><th class="py-2 font-medium text-right">Share</th>
+        </tr></thead>
+        <tbody>
+        {% for t in s.by_type %}
+          <tr class="border-b border-line/50"><td class="py-2 pr-space-md text-ink">{{ t.name }}</td><td class="py-2 pr-space-md text-right text-ink-dim">{{ t.outlets }}</td><td class="py-2 pr-space-md text-right text-ink">{{ t.sales|inr }}</td><td class="py-2 text-right font-semibold text-ink">{{ t.share }}%</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <h4 class="text-[0.95rem] font-semibold text-ink pt-space-xs">Sales by outlet</h4>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-[0.85rem]">
+        <thead><tr class="text-[0.7rem] text-ink-faint uppercase tracking-wider border-b border-line">
+          <th class="py-2 pr-space-md font-medium">Outlet</th><th class="py-2 pr-space-md font-medium">Type</th><th class="py-2 pr-space-md font-medium text-right">Sales</th><th class="py-2 pr-space-md font-medium text-right">Est. units</th><th class="py-2 font-medium text-right">Share</th>
+        </tr></thead>
+        <tbody>
+        {% for o in s.by_outlet %}
+          <tr class="border-b border-line/50"><td class="py-2 pr-space-md font-semibold text-ink">{{ o.name }}</td><td class="py-2 pr-space-md text-ink-dim">{{ o.type }}</td><td class="py-2 pr-space-md text-right text-ink">{{ o.sales|inr }}</td><td class="py-2 pr-space-md text-right text-ink-dim">{{ o.units|num }}</td><td class="py-2 text-right font-semibold text-ink">{{ o.share }}%</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-space-lg pt-space-xs">
+      <div>
+        <h4 class="text-[0.95rem] font-semibold text-ink mb-space-xs">Best-selling categories</h4>
+        {% for c in s.categories.top %}
+        <div class="flex justify-between py-1.5 border-b border-line/50 text-[0.85rem]"><span class="text-ink">{{ loop.index }}. {{ c.name }}</span><span class="font-semibold" style="color:#059669">{{ c.sales|inr }}</span></div>
+        {% endfor %}
+      </div>
+      <div>
+        <h4 class="text-[0.95rem] font-semibold text-ink mb-space-xs">Slowest categories</h4>
+        {% for c in s.categories.bottom %}
+        <div class="flex justify-between py-1.5 border-b border-line/50 text-[0.85rem]"><span class="text-ink">{{ loop.index }}. {{ c.name }}</span><span class="font-semibold" style="color:#e11d48">{{ c.sales|inr }}</span></div>
+        {% endfor %}
+      </div>
+    </div>
+    <p class="text-[0.78rem] text-ink-faint">Units are estimated as sales &divide; MRP. For any single item, open <a href="/items" class="underline">Item Sales Analysis</a>.</p>
+    {% else %}
+    <p class="text-[0.9rem] text-ink-dim">No sales data found (data/bigmart.csv).</p>
+    {% endif %}
+  </section>
+
+  <!-- 3. Orders report (this browser session / profile) -->
+  <section class="glass p-space-xl rounded-2xl space-y-space-md">
+    <h3 class="font-display font-semibold text-[1.2rem] text-ink">3. Orders report</h3>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-space-md">
+      <div class="p-space-md rounded-xl border border-line bg-violet/5"><span class="text-[0.7rem] text-ink-faint uppercase tracking-wider block">Orders placed</span><span class="font-display text-[1.3rem] font-bold grad-text" id="or-total">0</span></div>
+      <div class="p-space-md rounded-xl border border-line bg-violet/5"><span class="text-[0.7rem] text-ink-faint uppercase tracking-wider block">Awaiting delivery</span><span class="font-display text-[1.3rem] font-bold grad-text" id="or-open">0</span></div>
+      <div class="p-space-md rounded-xl border border-line bg-violet/5"><span class="text-[0.7rem] text-ink-faint uppercase tracking-wider block">Received</span><span class="font-display text-[1.3rem] font-bold grad-text" id="or-done">0</span></div>
+      <div class="p-space-md rounded-xl border border-line bg-violet/5"><span class="text-[0.7rem] text-ink-faint uppercase tracking-wider block">Units ordered</span><span class="font-display text-[1.3rem] font-bold grad-text" id="or-units">0</span></div>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-[0.85rem]">
+        <thead><tr class="text-[0.7rem] text-ink-faint uppercase tracking-wider border-b border-line">
+          <th class="py-2 pr-space-md font-medium">Order ID</th><th class="py-2 pr-space-md font-medium">Item</th><th class="py-2 pr-space-md font-medium text-right">Qty</th><th class="py-2 font-medium">Status</th>
+        </tr></thead>
+        <tbody id="or-body"></tbody>
+      </table>
+    </div>
+    <p id="or-empty" class="hidden text-[0.85rem] text-ink-faint">No orders yet. Orders you place from the Reorder button show up here.</p>
+    <p class="text-[0.78rem] text-ink-faint">Orders are kept for the active profile in this browser session only.</p>
+  </section>
+</div>
+
+<script>
+(() => {
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function draw() {
+    const all = ShelfWatchAlerts.getReorders();
+    const done = all.filter(o => o.status === 'received').length;
+    document.getElementById('or-total').textContent = all.length;
+    document.getElementById('or-open').textContent = all.length - done;
+    document.getElementById('or-done').textContent = done;
+    document.getElementById('or-units').textContent = all.reduce((s, o) => s + o.qty, 0).toLocaleString('en-IN');
+    document.getElementById('or-body').innerHTML = all.slice(0, 10).map(o => `
+      <tr class="border-b border-line/50">
+        <td class="py-2 pr-space-md font-semibold text-ink whitespace-nowrap">${esc(o.orderId || '-')}</td>
+        <td class="py-2 pr-space-md text-ink">${esc(o.label)}</td>
+        <td class="py-2 pr-space-md text-right text-ink">${o.qty}</td>
+        <td class="py-2 text-ink-dim">${o.status === 'received' ? 'Received' : 'Ordered'}</td>
+      </tr>`).join('');
+    document.getElementById('or-empty').classList.toggle('hidden', all.length > 0);
+  }
+  document.addEventListener('DOMContentLoaded', () => { draw(); document.addEventListener('reorders-changed', draw); });
+})();
+</script>
+{% endblock %}

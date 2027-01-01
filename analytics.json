@@ -1,0 +1,68 @@
+{
+  "n_rows_total": 10000,
+  "avg_item_mrp": 141.08,
+  "avg_item_weight": 12.86,
+  "avg_item_outlet_sales": 2175.53,
+  "item_type_counts": {
+    "Fruits and Vegetables": 1462,
+    "Snack Foods": 1376,
+    "Household": 1078,
+    "Frozen Foods": 1012,
+    "Dairy": 832,
+    "Canned": 775,
+    "Baking Goods": 724,
+    "Health and Hygiene": 598,
+    "Meat": 504,
+    "Soft Drinks": 496,
+    "Breads": 297,
+    "Hard Drinks": 235,
+    "Others": 221,
+    "Starchy Foods": 176,
+    "Breakfast": 146,
+    "Seafood": 68
+  },
+  "avg_sales_by_outlet_type": {
+    "Grocery Store": 339.29,
+    "Supermarket Type1": 2330.66,
+    "Supermarket Type2": 2009.73,
+    "Supermarket Type3": 3566.63
+  },
+  "avg_sales_by_location": {
+    "Tier 1": 1890.76,
+    "Tier 2": 2303.79,
+    "Tier 3": 2266.25
+  },
+  "avg_mrp_by_type": {
+    "Baking Goods": 127.82,
+    "Breads": 145.04,
+    "Breakfast": 136.07,
+    "Canned": 143.18,
+    "Dairy": 153.75,
+    "Frozen Foods": 137.99,
+    "Fruits and Vegetables": 142.3,
+    "Hard Drinks": 137.08,
+    "Health and Hygiene": 126.46,
+    "Household": 148.93,
+    "Meat": 138.65,
+    "Others": 132.36,
+    "Seafood": 137.27,
+    "Snack Foods": 146.27,
+    "Soft Drinks": 128.47,
+    "Starchy Foods": 152.76
+  },
+  "outlet_size_counts": {
+    "Medium": 6115,
+    "Small": 2797,
+    "High": 1088
+  },
+  "fat_content_counts": {
+    "Low Fat": 6466,
+    "Regular": 3534
+  },
+  "high_risk_rate_by_outlet_type": {
+    "Grocery Store": 0.25,
+    "Supermarket Type1": 0.2501,
+    "Supermarket Type2": 0.2502,
+    "Supermarket Type3": 0.2502
+  }
+}
