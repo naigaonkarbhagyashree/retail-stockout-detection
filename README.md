@@ -101,8 +101,8 @@ retail-stockout-prediction/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/retail-stockout-prediction.git
-cd retail-stockout-prediction
+git clone https://github.com/naigaonkarbhagyashree/retail-stockout-detection.git
+cd retail-stockout-detection
 ```
 
 ### 2. Create and activate a virtual environment
